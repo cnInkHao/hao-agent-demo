@@ -1,0 +1,200 @@
+@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 216 12% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 216 12% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 12% 11%;
+
+    --primary: 254 100% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 20% 97%;
+    --secondary-foreground: 216 12% 11%;
+
+    --muted: 240 20% 97%;
+    --muted-foreground: 216 8% 46%;
+
+    --accent: 5 100% 63%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 5 100% 63%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 91%;
+    --input: 220 16% 91%;
+    --ring: 254 100% 59%;
+
+    --radius: 0.75rem;
+
+    --shadow-2xs: 0 1px 2px 0 hsl(216 12% 11% / 0.03);
+    --shadow-xs: 0 1px 3px 0 hsl(216 12% 11% / 0.05);
+    --shadow-sm: 0 2px 6px -1px hsl(216 12% 11% / 0.06);
+    --shadow: 0 4px 12px -2px hsl(216 12% 11% / 0.08);
+    --shadow-md: 0 8px 24px -4px hsl(216 12% 11% / 0.1);
+    --shadow-lg: 0 16px 40px -8px hsl(216 12% 11% / 0.12);
+    --shadow-xl: 0 24px 56px -12px hsl(216 12% 11% / 0.16);
+    --shadow-2xl: 0 32px 72px -16px hsl(216 12% 11% / 0.22);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 216 12% 11%;
+    --sidebar-primary: 254 100% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 20% 97%;
+    --sidebar-accent-foreground: 216 12% 11%;
+    --sidebar-border: 220 16% 91%;
+    --sidebar-ring: 254 100% 59%;
+  }
+
+  .dark {
+    --background: 220 18% 8%;
+    --foreground: 220 14% 96%;
+
+    --card: 220 16% 11%;
+    --card-foreground: 220 14% 96%;
+
+    --popover: 220 16% 11%;
+    --popover-foreground: 220 14% 96%;
+
+    --primary: 255 100% 72%;
+    --primary-foreground: 220 18% 8%;
+
+    --secondary: 220 14% 16%;
+    --secondary-foreground: 220 14% 96%;
+
+    --muted: 220 14% 16%;
+    --muted-foreground: 220 10% 64%;
+
+    --accent: 12 100% 66%;
+    --accent-foreground: 220 18% 8%;
+
+    --destructive: 5 100% 66%;
+    --destructive-foreground: 220 18% 8%;
+
+    --border: 220 12% 20%;
+    --input: 220 12% 22%;
+    --ring: 255 100% 72%;
+
+    --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.2);
+    --shadow-xs: 0 1px 3px 0 hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 2px 6px -1px hsl(0 0% 0% / 0.36);
+    --shadow: 0 4px 12px -2px hsl(0 0% 0% / 0.42);
+    --shadow-md: 0 8px 24px -4px hsl(0 0% 0% / 0.48);
+    --shadow-lg: 0 16px 40px -8px hsl(0 0% 0% / 0.55);
+    --shadow-xl: 0 24px 56px -12px hsl(0 0% 0% / 0.62);
+    --shadow-2xl: 0 32px 72px -16px hsl(0 0% 0% / 0.7);
+
+    --sidebar-background: 220 16% 11%;
+    --sidebar-foreground: 220 14% 96%;
+    --sidebar-primary: 255 100% 72%;
+    --sidebar-primary-foreground: 220 18% 8%;
+    --sidebar-accent: 220 14% 16%;
+    --sidebar-accent-foreground: 220 14% 96%;
+    --sidebar-border: 220 12% 20%;
+    --sidebar-ring: 255 100% 72%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "kern" 1;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .atoms-grid {
+    background-image:
+      linear-gradient(hsl(var(--border) / 0.7) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.7) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+
+  .animate-trace-in {
+    animation: trace-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-float {
+    animation: float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes trace-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-trace-in,
+  .animate-float {
+    animation: none;
+  }
+}

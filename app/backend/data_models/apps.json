@@ -1,0 +1,60 @@
+{
+  "title": "apps",
+  "type": "object",
+  "required": [
+    "id",
+    "owner_key"
+  ],
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "owner_key": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "unique": true
+    },
+    "prompt": {
+      "type": "string",
+      "format": "text"
+    },
+    "spec": {
+      "type": "string",
+      "format": "text"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "favorite": {
+      "type": "boolean"
+    },
+    "is_public": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "app_versions",
+  "type": "object",
+  "required": [
+    "id",
+    "app_id"
+  ],
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "app_id": {
+      "type": "integer"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "spec": {
+      "type": "string",
+      "format": "text"
+    },
+    "instruction": {
+      "type": "string",
+      "format": "text"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  }
+}
