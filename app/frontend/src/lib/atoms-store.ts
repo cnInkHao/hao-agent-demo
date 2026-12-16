@@ -1,19 +1,18 @@
 /**
  * Persistence + generation access for the builder.
  *
- * Application records live in the FuncSea database. The generated entity routes
- * are used directly so the client stays free of dynamic SDK lookups, and every
- * call goes through the web SDK request pipeline.
+ * Every call goes through the owner-checked workspace API: the server resolves
+ * who is asking from the login token, or from this browser's guest key, so the
+ * client can never read or write another owner's data. Public apps stay readable.
  */
 import { client } from './api';
 import type { AppSpec, SpecPlan } from './spec';
 
 const OWNER_STORAGE_KEY = 'atoms-demo-owner-key';
-const API_ROOT = '/api/v1/entities';
+const API_ROOT = '/api/v1/workspace';
 
 export interface AppRecord {
   id: number;
-  owner_key: string;
   title: string;
   tagline: string;
   slug: string;
@@ -26,6 +25,7 @@ export interface AppRecord {
   model: string;
   created_at?: string;
   updated_at?: string;
+  is_mine?: boolean;
 }
 
 export interface AppVersionRecord {
@@ -35,13 +35,6 @@ export interface AppVersionRecord {
   spec: string;
   instruction: string;
   created_at?: string;
-}
-
-interface ListResponse<T> {
-  items: T[];
-  total: number;
-  skip: number;
-  limit: number;
 }
 
 let accountKey: string | null = null;
@@ -55,69 +48,34 @@ export function isAccountOwner() {
   return accountKey !== null;
 }
 
-export function getOwnerKey(): string {
-  return accountKey ?? getGuestKey();
-}
-
 /** Guest workspace key, kept in this browser only. */
 export function getGuestKey(): string {
   if (typeof window === 'undefined') return 'server';
   let key = window.localStorage.getItem(OWNER_STORAGE_KEY);
-  if (!key) {
+  if (!key || !/^ws_[A-Za-z0-9]{6,64}$/.test(key)) {
     key = `ws_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
     window.localStorage.setItem(OWNER_STORAGE_KEY, key);
   }
   return key;
 }
 
-function withQuery(path: string, params: Record<string, string | number | undefined>) {
-  const search = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === '') return;
-    search.set(key, String(value));
-  });
-  const query = search.toString();
-  return query ? `${path}?${query}` : path;
+export function getOwnerKey(): string {
+  return accountKey ?? getGuestKey();
 }
 
-async function list<T>(resource: string, filter: Record<string, unknown>, sort = '-updated_at', limit = 100) {
-  const response = await client.apiCall.invoke({
-    url: withQuery(`${API_ROOT}/${resource}`, {
-      query: JSON.stringify(filter),
-      sort,
-      limit,
-    }),
-    method: 'GET',
-  });
-  return response.data as ListResponse<T>;
-}
-
-async function read<T>(resource: string, id: number | string) {
-  const response = await client.apiCall.invoke({ url: `${API_ROOT}/${resource}/${id}`, method: 'GET' });
-  return response.data as T;
-}
-
-async function insert<T>(resource: string, data: Record<string, unknown>) {
-  const response = await client.apiCall.invoke({ url: `${API_ROOT}/${resource}`, method: 'POST', data });
-  return response.data as T;
-}
-
-async function patch<T>(resource: string, id: number | string, data: Record<string, unknown>) {
-  const response = await client.apiCall.invoke({ url: `${API_ROOT}/${resource}/${id}`, method: 'PUT', data });
-  return response.data as T;
-}
-
-async function remove(resource: string, id: number | string) {
-  await client.apiCall.invoke({ url: `${API_ROOT}/${resource}/${id}`, method: 'DELETE' });
-}
-
-export function slugify(title: string) {
-  const ascii = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  const prefix = ascii || 'app';
-  return `${prefix}-${Math.random().toString(36).slice(2, 7)}`;
+/** Identity header the server uses when the caller is not signed in. */
+function call<T>(url: string, method: string, data?: Record<string, unknown>, timeoutMs?: number) {
+  return client.apiCall
+    .invoke({
+      url,
+      method,
+      ...(data ? { data } : {}),
+      options: {
+        headers: { 'X-Guest-Key': getGuestKey() },
+        ...(timeoutMs ? { timeout: timeoutMs } : {}),
+      },
+    })
+    .then((response) => (response as { data: T }).data);
 }
 
 export function parseSpec(record: Pick<AppRecord, 'spec'> | null | undefined): AppSpec | null {
@@ -130,36 +88,28 @@ export function parseSpec(record: Pick<AppRecord, 'spec'> | null | undefined): A
 }
 
 export const appsApi = {
-  listMine: () => list<AppRecord>('apps', { owner_key: getOwnerKey() }),
-  listPublic: () => list<AppRecord>('apps', { is_public: true }, '-updated_at', 60),
-  get: (id: number) => read<AppRecord>('apps', id),
-  bySlug: async (slug: string) => {
-    const result = await list<AppRecord>('apps', { slug }, '-updated_at', 1);
-    return result.items[0] ?? null;
-  },
-  create: (data: Partial<AppRecord>) =>
-    insert<AppRecord>('apps', { owner_key: getOwnerKey(), ...data }),
-  update: (id: number, data: Partial<AppRecord>) => patch<AppRecord>('apps', id, data),
-  remove: (id: number) => remove('apps', id),
+  listMine: () => call<{ items: AppRecord[] }>(`${API_ROOT}/apps?scope=mine`, 'GET'),
+  listPublic: () => call<{ items: AppRecord[] }>(`${API_ROOT}/apps?scope=public&limit=60`, 'GET'),
+  get: (id: number) => call<AppRecord>(`${API_ROOT}/apps/${id}`, 'GET'),
+  bySlug: (slug: string) =>
+    call<AppRecord>(`${API_ROOT}/apps/by-slug/${encodeURIComponent(slug)}`, 'GET').catch(() => null),
+  create: (data: Partial<AppRecord>) => call<AppRecord>(`${API_ROOT}/apps`, 'POST', data),
+  update: (id: number, data: Partial<AppRecord>) => call<AppRecord>(`${API_ROOT}/apps/${id}`, 'PUT', data),
+  remove: (id: number) => call<{ id: number }>(`${API_ROOT}/apps/${id}`, 'DELETE'),
 };
 
 export const versionsApi = {
-  listForApp: async (appId: number) => {
-    const result = await list<AppVersionRecord>('app_versions', { app_id: appId }, '-version', 50);
-    return result.items;
-  },
+  listForApp: (appId: number) =>
+    call<{ items: AppVersionRecord[] }>(`${API_ROOT}/apps/${appId}/versions`, 'GET').then(
+      (result) => result.items ?? [],
+    ),
   create: (data: Pick<AppVersionRecord, 'app_id' | 'version' | 'spec' | 'instruction'>) =>
-    insert<AppVersionRecord>('app_versions', data),
+    call<AppVersionRecord>(`${API_ROOT}/apps/${data.app_id}/versions`, 'POST', {
+      version: data.version,
+      spec: data.spec,
+      instruction: data.instruction,
+    }),
 };
-
-export interface InputStateRecord {
-  id: number;
-  app_id: number;
-  owner_key: string;
-  input_values: string;
-  method: string;
-  updated_at?: string;
-}
 
 export interface SavedInputState {
   id: number;
@@ -167,83 +117,42 @@ export interface SavedInputState {
   method: string | null;
 }
 
+interface InputStateResponse {
+  item: { id: number; values: string; method: string | null } | null;
+}
+
 export const inputStatesApi = {
-  /** Latest saved inputs for this app in the current browser workspace. */
+  /** Latest saved inputs for this app in the current workspace. */
   load: async (appId: number): Promise<SavedInputState | null> => {
-    const result = await list<InputStateRecord>(
-      'app_input_states',
-      { app_id: appId, owner_key: getOwnerKey() },
-      '-updated_at',
-      1,
-    );
-    const record = result.items[0];
-    if (!record) return null;
+    const response = await call<InputStateResponse>(`${API_ROOT}/apps/${appId}/inputs`, 'GET');
+    if (!response.item) return null;
     let values: Record<string, number> = {};
     try {
-      const parsed = JSON.parse(record.input_values || '{}') as Record<string, unknown>;
+      const parsed = JSON.parse(response.item.values || '{}') as Record<string, unknown>;
       values = Object.fromEntries(
         Object.entries(parsed).filter(([, value]) => typeof value === 'number' && Number.isFinite(value)),
       ) as Record<string, number>;
     } catch {
       values = {};
     }
-    return { id: record.id, values, method: record.method || null };
+    return { id: response.item.id, values, method: response.item.method || null };
   },
-  save: async (
-    appId: number,
-    values: Record<string, number>,
-    method: string,
-    existingId: number | null,
-  ): Promise<number> => {
-    const data = { input_values: JSON.stringify(values), method };
-    if (existingId) {
-      const updated = await patch<InputStateRecord>('app_input_states', existingId, data);
-      return updated.id;
-    }
-    const created = await insert<InputStateRecord>('app_input_states', {
-      app_id: appId,
-      owner_key: getOwnerKey(),
-      ...data,
-    });
-    return created.id;
+  save: async (appId: number, values: Record<string, number>, method: string): Promise<number> => {
+    const response = await call<{ id: number }>(`${API_ROOT}/apps/${appId}/inputs`, 'PUT', { values, method });
+    return response.id;
   },
 };
 
 /** Move apps created as a guest in this browser into the signed-in account. */
 export async function claimGuestApps(): Promise<number> {
   if (!accountKey) return 0;
-  const guestKey = getGuestKey();
-  const [apps, states] = await Promise.all([
-    list<AppRecord>('apps', { owner_key: guestKey }, '-updated_at', 200),
-    list<InputStateRecord>('app_input_states', { owner_key: guestKey }, '-updated_at', 200),
-  ]);
-  await Promise.all([
-    ...apps.items.map((item) => patch('apps', item.id, { owner_key: accountKey })),
-    ...states.items.map((item) => patch('app_input_states', item.id, { owner_key: accountKey })),
-  ]);
-  return apps.items.length;
+  const response = await call<{ claimed: number }>(`${API_ROOT}/claim`, 'POST');
+  return response.claimed ?? 0;
 }
 
 /** Copy a public app into the current workspace (plaza "remix"). */
-export async function remixApp(source: AppRecord): Promise<AppRecord> {
-  const record = await appsApi.create({
-    title: source.title,
-    tagline: source.tagline,
-    prompt: source.prompt,
-    spec: source.spec,
-    kind: source.kind,
-    version: 1,
-    favorite: false,
-    is_public: false,
-    model: source.model,
-  });
-  await versionsApi.create({
-    app_id: record.id,
-    version: 1,
-    spec: source.spec,
-    instruction: `从广场复制「${source.title}」`,
-  });
-  return record;
+export function remixApp(source: AppRecord) {
+  return call<AppRecord>(`${API_ROOT}/apps/${source.id}/remix`, 'POST');
 }
 
 /** Download the spec as a JSON file the runtime can render again. */
@@ -267,28 +176,21 @@ export interface GenerateOptions {
 }
 
 export async function generatePlan(prompt: string): Promise<SpecPlan> {
-  const response = await client.apiCall.invoke({
-    url: '/api/v1/atoms/plan',
-    method: 'POST',
-    data: { prompt },
-    options: { timeout: 600_000 },
-  });
-  return response.data as SpecPlan;
+  return call<SpecPlan>('/api/v1/atoms/plan', 'POST', { prompt }, 600_000);
 }
 
 export async function generateSpec({ prompt, plan, baseSpec, instruction }: GenerateOptions): Promise<AppSpec> {
-  const response = await client.apiCall.invoke({
-    url: '/api/v1/atoms/spec',
-    method: 'POST',
-    data: {
+  return call<AppSpec>(
+    '/api/v1/atoms/spec',
+    'POST',
+    {
       prompt,
       plan: plan ?? null,
       base_spec: baseSpec ?? null,
       instruction: instruction ?? null,
     },
-    options: { timeout: 600_000 },
-  });
-  return response.data as AppSpec;
+    600_000,
+  );
 }
 
 export function errorMessage(error: unknown): string {

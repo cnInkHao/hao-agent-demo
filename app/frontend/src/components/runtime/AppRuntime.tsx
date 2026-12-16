@@ -207,7 +207,7 @@ export function AppRuntime({
     setSaveStatus('saving');
     const timer = window.setTimeout(() => {
       inputStatesApi
-        .save(appId, values, method, stateIdRef.current)
+        .save(appId, values, method)
         .then((id) => {
           stateIdRef.current = id;
           setSaveStatus('saved');

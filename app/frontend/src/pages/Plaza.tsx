@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useOwner } from '@/hooks/use-owner';
-import { appsApi, errorMessage, getOwnerKey, parseSpec, remixApp, type AppRecord } from '@/lib/atoms-store';
+import { appsApi, errorMessage, parseSpec, remixApp, type AppRecord } from '@/lib/atoms-store';
 
 export default function Plaza() {
   const navigate = useNavigate();
@@ -102,7 +102,7 @@ export default function Plaza() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((record) => {
               const spec = parseSpec(record);
-              const mine = ready && record.owner_key === getOwnerKey();
+              const mine = ready && Boolean(record.is_mine);
               return (
                 <article
                   key={record.id}

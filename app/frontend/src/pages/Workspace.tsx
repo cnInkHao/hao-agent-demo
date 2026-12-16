@@ -167,7 +167,6 @@ export default function Workspace() {
     const record = await appsApi.create({
       title: nextSpec.title,
       tagline: nextSpec.tagline,
-      slug: undefined,
       prompt: sourcePrompt,
       spec: JSON.stringify(nextSpec),
       kind: nextSpec.kind,
@@ -176,14 +175,8 @@ export default function Workspace() {
       is_public: true,
       model: nextSpec.model ?? '',
     });
-    const created = await versionsApi.create({
-      app_id: record.id,
-      version: 1,
-      spec: JSON.stringify(nextSpec),
-      instruction: '首次生成',
-    });
     setApp(record);
-    setVersions([created]);
+    setVersions(await versionsApi.listForApp(record.id).catch(() => []));
     navigate(`/build/${record.id}`, { replace: true });
     return record;
   };
