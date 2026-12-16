@@ -12,6 +12,7 @@ import Workspace from './pages/Workspace';
 import Library from './pages/Library';
 import PublicApp from './pages/PublicApp';
 import RenderApp from './pages/RenderApp';
+import Plaza from './pages/Plaza';
 // MODULE_IMPORTS_END
 
 const queryClient = new QueryClient();
@@ -21,6 +22,7 @@ const AppRoutes = () => (
     <Route path="/" element={<Workspace />} />
     <Route path="/build/:id" element={<Workspace />} />
     <Route path="/apps" element={<Library />} />
+    <Route path="/plaza" element={<Plaza />} />
     <Route path="/app/:slug" element={<PublicApp />} />
     <Route path="/render/:id" element={<RenderApp />} />
     <Route path="/auth/callback" element={<AuthCallback />} />
