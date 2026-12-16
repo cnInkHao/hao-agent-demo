@@ -1,0 +1,38 @@
+{
+  "title": "app_input_states",
+  "type": "object",
+  "required": [
+    "id",
+    "app_id",
+    "owner_key"
+  ],
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "app_id": {
+      "type": "integer"
+    },
+    "owner_key": {
+      "type": "string"
+    },
+    "input_values": {
+      "type": "string",
+      "format": "text"
+    },
+    "method": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  }
+}
