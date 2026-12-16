@@ -22,7 +22,16 @@ KINDS = ("loan", "savings", "generic")
 INPUT_TYPES = ("number", "slider")
 OUTPUT_FORMATS = ("currency", "number", "percent", "months")
 CHART_MODES = ("balance", "sweep")
-FUNCTIONS = ("min", "max", "abs", "round", "floor", "ceil", "sqrt", "pow")
+FUNCTIONS = (
+    "min", "max", "abs", "round", "floor", "ceil", "sqrt", "pow",
+    "clamp", "pct", "pmt", "fv", "fv_series",
+)
+
+# Variables the runtime derives in code for loan tools; formulas may reference them.
+LOAN_VARS = {
+    "payment", "monthly_payment", "total_interest", "total_payment", "months",
+    "interest_saved", "payment_after_prepay", "months_saved", "balance_at_prepay",
+}
 
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 
@@ -95,7 +104,12 @@ SPEC_SYSTEM = """你是一个小工具规格生成器。根据用户需求输出
 
 规则：
 1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。
-2. expr 只能使用四则运算 + - * / %、乘方 ^、括号，以及 min/max/abs/round/floor/ceil/sqrt/pow 函数，变量只能是输入项 id 或系统变量。
+2. 你只负责写公式，绝不自己计算：expr 里不能出现你算好的结果数字，只能出现输入项 id、系统变量和公式本身需要的常数（如 100、12、单位换算系数）。所有数值都由程序按公式精确计算。
+   expr 只能使用四则运算 + - * / %、乘方 ^、括号和以下内置函数：
+   min, max, abs, round(x, 位数), floor, ceil, sqrt, pow, clamp(x, 下限, 上限), pct(数值, 百分比),
+   pmt(本金, 年利率百分比, 期数月) 等额本息月供, fv(本金, 年利率百分比, 年数, 每年计息次数) 复利终值,
+   fv_series(每月投入, 年利率百分比, 月数) 定投终值。能用内置函数表达的计算必须用内置函数，不要自己展开金融公式。
+   变量只能引用 inputs 里真实存在的 id（以及 kind 为 loan 时的系统变量），不能引用 outputs 的 id。
 3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。
 4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。
 5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。
@@ -145,6 +159,7 @@ class _ExprParser:
     def __init__(self, source: str) -> None:
         self.tokens = self._tokenize(source)
         self.pos = 0
+        self.names: set[str] = set()
 
     @staticmethod
     def _tokenize(source: str) -> List[str]:
@@ -231,13 +246,21 @@ class _ExprParser:
                     self.expression()
                 if self.take() != ")":
                     raise ValueError("函数括号不匹配")
+            else:
+                self.names.add(token)
             return
         raise ValueError(f"意外的符号 {token!r}")
 
 
-def _expression(value: Any, field: str) -> str:
+def _expression(value: Any, field: str, allowed: set[str]) -> str:
     source = _text(value, field, 400)
-    _ExprParser(source).parse()
+    parser = _ExprParser(source)
+    parser.parse()
+    unknown = sorted(parser.names - allowed)
+    if unknown:
+        raise ValueError(f"{field} 引用了不存在的变量：{', '.join(unknown)}")
+    if not parser.names:
+        raise ValueError(f"{field} 没有引用任何输入项，不能是写死的数值")
     return source
 
 
@@ -305,6 +328,8 @@ def validate_spec(payload: Dict[str, Any]) -> Dict[str, Any]:
             }
         )
 
+    allowed = set(seen) | (LOAN_VARS if kind == "loan" else set())
+
     raw_outputs = payload.get("outputs")
     if not isinstance(raw_outputs, list) or not 2 <= len(raw_outputs) <= 5:
         raise ValueError("outputs 需要 2 到 5 项")
@@ -330,7 +355,7 @@ def validate_spec(payload: Dict[str, Any]) -> Dict[str, Any]:
             {
                 "id": identifier,
                 "label": _text(item.get("label"), f"outputs[{index}].label", 30),
-                "expr": _expression(item.get("expr"), f"outputs[{index}].expr"),
+                "expr": _expression(item.get("expr"), f"outputs[{index}].expr", allowed),
                 "format": output_format,
                 "decimals": decimals,
                 "emphasis": bool(item.get("emphasis", False)),
@@ -353,7 +378,7 @@ def validate_spec(payload: Dict[str, Any]) -> Dict[str, Any]:
                 series.append(
                     {
                         "label": _text(item.get("label"), f"chart.series[{index}].label", 24),
-                        "expr": _expression(item.get("expr"), f"chart.series[{index}].expr"),
+                        "expr": _expression(item.get("expr"), f"chart.series[{index}].expr", allowed),
                     }
                 )
         if series:
