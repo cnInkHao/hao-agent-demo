@@ -1,3 +1,5 @@
+import Decimal from 'decimal.js';
+
 /**
  * The spec contract produced by the generator and consumed by the runtime.
  * Everything here is data-driven: no app-specific branching beyond the optional
@@ -121,21 +123,89 @@ function tokenize(source: string): Token[] {
   return tokens;
 }
 
-const FUNCTIONS: Record<string, (...args: number[]) => number> = {
-  min: Math.min,
-  max: Math.max,
-  abs: Math.abs,
-  round: (value, digits = 0) => {
-    const factor = 10 ** digits;
-    return Math.round(value * factor) / factor;
+Decimal.set({ precision: 40, rounding: Decimal.ROUND_HALF_UP, toExpPos: 40, toExpNeg: -20 });
+
+/** Raised for any value the calculator cannot honestly produce; shown to the user verbatim. */
+export class CalcError extends Error {}
+
+const D = (value: number | string | Decimal) => new Decimal(value);
+
+function checked(value: Decimal, op: string): Decimal {
+  if (value.isNaN()) throw new CalcError(`${op} 的结果无定义`);
+  if (!value.isFinite()) throw new CalcError(`${op} 的结果超出可计算范围`);
+  return value;
+}
+
+const FUNCTIONS: Record<string, (...args: Decimal[]) => Decimal> = {
+  min: (...args) => Decimal.min(...args),
+  max: (...args) => Decimal.max(...args),
+  abs: (value) => value.abs(),
+  round: (value, digits = D(0)) => value.toDecimalPlaces(digits.toNumber()),
+  floor: (value) => value.floor(),
+  ceil: (value) => value.ceil(),
+  sqrt: (value) => {
+    if (value.isNegative()) throw new CalcError('不能对负数开平方');
+    return value.sqrt();
   },
-  floor: Math.floor,
-  ceil: Math.ceil,
-  sqrt: Math.sqrt,
-  pow: Math.pow,
+  pow: (base, exponent) => base.pow(exponent),
+  clamp: (value, low, high) => Decimal.min(Decimal.max(value, low), high),
+  /** Percentage of a value: pct(200, 15) = 30. */
+  pct: (value, percent) => value.times(percent).div(100),
+  /** Equal-instalment payment per month for an annual rate in percent. */
+  pmt: (principal, annualRatePct, months) => {
+    if (!months || months.lte(0)) throw new CalcError('还款期数必须大于 0');
+    const rate = annualRatePct.div(1200);
+    if (rate.isZero()) return principal.div(months);
+    const growth = rate.plus(1).pow(months);
+    return checked(principal.times(rate).times(growth).div(growth.minus(1)), '月供');
+  },
+  /** Compound growth of a lump sum: fv(principal, annualRatePct, years, periodsPerYear). */
+  fv: (principal, annualRatePct, years, periodsPerYear = D(1)) => {
+    if (periodsPerYear.lte(0)) throw new CalcError('每年计息次数必须大于 0');
+    const rate = annualRatePct.div(100).div(periodsPerYear);
+    return checked(principal.times(rate.plus(1).pow(years.times(periodsPerYear))), '复利');
+  },
+  /** Future value of equal monthly contributions: fv_series(payment, annualRatePct, months). */
+  fv_series: (payment, annualRatePct, months) => {
+    const rate = annualRatePct.div(1200);
+    if (rate.isZero()) return payment.times(months);
+    return checked(payment.times(rate.plus(1).pow(months).minus(1)).div(rate), '定投终值');
+  },
 };
 
+export const FORMULA_FUNCTIONS = Object.keys(FUNCTIONS);
+
+const OPERATOR_TEXT: Record<string, string> = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' − ', '%': ' mod ', '^': '^', ',': ', ' };
+
+/** Human-readable formula with variable ids replaced by their labels. */
+export function describeFormula(source: string, labels: Record<string, string>): string {
+  try {
+    return tokenize(source)
+      .map((token) => {
+        if (token.kind === 'ident') return labels[token.value] ?? token.value;
+        if (token.kind === 'op') return OPERATOR_TEXT[token.value] ?? token.value;
+        return token.value;
+      })
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+  } catch {
+    return source;
+  }
+}
+
+/**
+ * Deterministic, arbitrary-precision evaluation. The model only supplies the
+ * formula text; every number is produced here, never by the model.
+ */
 export function evaluateExpression(source: string, scope: Record<string, number>): number {
+  const result = evaluateDecimal(source, scope);
+  const asNumber = result.toNumber();
+  if (!Number.isFinite(asNumber)) throw new CalcError('结果超出可显示范围');
+  return asNumber;
+}
+
+function evaluateDecimal(source: string, scope: Record<string, number>): Decimal {
   const tokens = tokenize(source);
   let position = 0;
 
@@ -147,46 +217,52 @@ export function evaluateExpression(source: string, scope: Record<string, number>
     return token;
   };
 
-  const parseExpression = (): number => {
+  const parseExpression = (): Decimal => {
     let value = parseTerm();
     while (peek() && peek().kind === 'op' && '+-'.includes(peek().value)) {
       const op = take().value;
       const right = parseTerm();
-      value = op === '+' ? value + right : value - right;
+      value = checked(op === '+' ? value.plus(right) : value.minus(right), op === '+' ? '加法' : '减法');
     }
     return value;
   };
 
-  const parseTerm = (): number => {
+  const parseTerm = (): Decimal => {
     let value = parseFactor();
     while (peek() && peek().kind === 'op' && '*/%'.includes(peek().value)) {
       const op = take().value;
       const right = parseFactor();
-      if (op === '*') value *= right;
-      else if (op === '/') value = right === 0 ? 0 : value / right;
-      else value = right === 0 ? 0 : value % right;
+      if (op === '*') {
+        value = checked(value.times(right), '乘法');
+      } else {
+        if (right.isZero()) throw new CalcError('除数为 0，无法计算');
+        value = checked(op === '/' ? value.div(right) : value.mod(right), op === '/' ? '除法' : '取余');
+      }
     }
     return value;
   };
 
-  const parseFactor = (): number => {
+  const parseFactor = (): Decimal => {
     const token = peek();
     if (token && token.kind === 'op' && '+-'.includes(token.value)) {
       take();
       const value = parseFactor();
-      return token.value === '-' ? -value : value;
+      return token.value === '-' ? value.negated() : value;
     }
     const base = parsePrimary();
     if (peek() && peek().kind === 'op' && peek().value === '^') {
       take();
-      return base ** parseFactor();
+      const exponent = parseFactor();
+      if (base.isZero() && exponent.isNegative()) throw new CalcError('0 不能取负数次幂');
+      if (base.isNegative() && !exponent.isInteger()) throw new CalcError('负数不能取小数次幂');
+      return checked(base.pow(exponent), '乘方');
     }
     return base;
   };
 
-  const parsePrimary = (): number => {
+  const parsePrimary = (): Decimal => {
     const token = take();
-    if (token.kind === 'number') return Number(token.value);
+    if (token.kind === 'number') return D(token.value);
     if (token.kind === 'op' && token.value === '(') {
       const value = parseExpression();
       if (take().value !== ')') throw new Error('括号不匹配');
@@ -206,10 +282,9 @@ export function evaluateExpression(source: string, scope: Record<string, number>
         return fn(...args);
       }
       const value = scope[token.value];
-      if (typeof value !== 'number' || !Number.isFinite(value)) {
-        throw new Error(`未知变量 ${token.value}`);
-      }
-      return value;
+      if (typeof value !== 'number') throw new CalcError(`未知变量 ${token.value}`);
+      if (!Number.isFinite(value)) throw new CalcError(`${token.value} 不是有效数字`);
+      return D(value);
     }
     throw new Error(`意外的符号 ${token.value}`);
   };
@@ -261,7 +336,23 @@ interface LoanParams {
   prepayYear: number;
 }
 
-function simulate(params: LoanParams, prepay: { amount: number; month: number } | null) {
+const MAX_LOAN_MONTHS = 1200;
+
+/** Normalise loan inputs so absurd values still produce a defined result. */
+function sanitizeLoan(params: LoanParams): LoanParams {
+  const finite = (value: number, fallback: number) => (Number.isFinite(value) ? value : fallback);
+  return {
+    ...params,
+    principal: Math.max(finite(params.principal, 0), 0),
+    annualRatePct: Math.min(Math.max(finite(params.annualRatePct, 0), 0), 1000),
+    years: Math.min(Math.max(finite(params.years, 1), 1 / 12), MAX_LOAN_MONTHS / 12),
+    prepayAmount: Math.max(finite(params.prepayAmount, 0), 0),
+    prepayYear: Math.max(finite(params.prepayYear, 0), 0),
+  };
+}
+
+function simulate(rawParams: LoanParams, prepay: { amount: number; month: number } | null) {
+  const params = sanitizeLoan(rawParams);
   const { principal, annualRatePct, years, method } = params;
   const monthlyRate = annualRatePct / 100 / 12;
   const term = Math.max(Math.round(years * 12), 1);
@@ -333,7 +424,8 @@ function simulate(params: LoanParams, prepay: { amount: number; month: number } 
   };
 }
 
-export function buildLoanModel(params: LoanParams): LoanModel {
+export function buildLoanModel(rawParams: LoanParams): LoanModel {
+  const params = sanitizeLoan(rawParams);
   const baseline = simulate({ ...params }, null);
   const prepayMonth = Math.min(Math.max(Math.round(params.prepayYear * 12), 1), baseline.months);
   const shouldPrepay = params.prepayAmount > 0 && prepayMonth < baseline.months - 1;
@@ -426,7 +518,20 @@ export interface ResolvedOutput {
   formatted: string;
   emphasis: boolean;
   hint?: string;
+  formula: string;
 }
+
+const SYSTEM_LABELS: Record<string, string> = {
+  payment: '月供',
+  monthly_payment: '月供',
+  total_interest: '利息总额',
+  total_payment: '还款总额',
+  months: '还款期数',
+  interest_saved: '节省利息',
+  payment_after_prepay: '提前还款后月供',
+  months_saved: '缩短月数',
+  balance_at_prepay: '提前还款时剩余本金',
+};
 
 export interface ResolvedChartSeries {
   label: string;
@@ -466,7 +571,7 @@ function sweepData(spec: AppSpec, values: Record<string, number>, chart: SpecCha
       try {
         row[series.label] = Number(evaluateExpression(series.expr, scope).toFixed(2));
       } catch {
-        row[series.label] = 0;
+        // Leave the point empty: an undefined value must never be drawn as 0.
       }
     });
     rows.push(row);
@@ -503,6 +608,11 @@ export function resolveApp(
     });
   }
 
+  const labels: Record<string, string> = { ...SYSTEM_LABELS };
+  spec.inputs.forEach((input) => {
+    labels[input.id] = input.label;
+  });
+
   const outputs: ResolvedOutput[] = spec.outputs.map((output) => {
     try {
       const value = evaluateExpression(output.expr, scope);
@@ -513,16 +623,19 @@ export function resolveApp(
         formatted: formatValue(value, output.format, output.decimals, spec.currency),
         emphasis: output.emphasis,
         hint: output.hint,
+        formula: describeFormula(output.expr, labels),
       };
     } catch (error) {
-      errors.push(`${output.label}: ${(error as Error).message}`);
+      const message = (error as Error).message;
+      errors.push(`${output.label}: ${message}`);
       return {
         id: output.id,
         label: output.label,
         value: Number.NaN,
-        formatted: '—',
+        formatted: '无法计算',
         emphasis: output.emphasis,
-        hint: output.hint,
+        hint: message,
+        formula: describeFormula(output.expr, labels),
       };
     }
   });

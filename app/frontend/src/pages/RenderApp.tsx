@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AppRuntime } from '@/components/runtime/AppRuntime';
+import { useOwner } from '@/hooks/use-owner';
 import { appsApi, parseSpec } from '@/lib/atoms-store';
 import type { AppSpec } from '@/lib/spec';
 
@@ -15,6 +16,8 @@ export default function RenderApp() {
   const { id = '' } = useParams<{ id: string }>();
   const [spec, setSpec] = useState<AppSpec | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { ready: ownerReady } = useOwner();
 
   useEffect(() => {
     let cancelled = false;
@@ -44,42 +47,37 @@ export default function RenderApp() {
     };
   }, [id]);
 
+  // Report the content's own height (not the document height, which always
+  // equals at least the iframe height and would make parent and frame grow each other).
   useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
     const report = () => {
-      const height = document.documentElement.scrollHeight;
-      window.parent?.postMessage({ type: 'atoms:resize', height }, '*');
+      window.parent?.postMessage({ type: 'atoms:resize', height: node.offsetHeight }, '*');
     };
     report();
     const observer = new ResizeObserver(report);
-    observer.observe(document.body);
-    window.addEventListener('resize', report);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', report);
-    };
-  }, [spec, state]);
-
-  if (state === 'loading') {
-    return (
-      <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
-        正在载入应用…
-      </div>
-    );
-  }
-
-  if (!spec) {
-    return (
-      <div className="flex h-40 flex-col items-center justify-center gap-1 text-sm text-muted-foreground">
-        <p className="font-medium text-foreground">应用未找到</p>
-        <p className="text-xs">链接可能已失效，或该版本已被删除。</p>
-      </div>
-    );
-  }
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [spec, state, ownerReady]);
 
   return (
-    <div className="min-h-screen bg-background p-4 sm:p-5">
-      <AppRuntime spec={spec} />
+    <div ref={contentRef} className="bg-background">
+      {state === 'loading' || !ownerReady ? (
+        <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+          正在载入应用…
+        </div>
+      ) : !spec ? (
+        <div className="flex h-40 flex-col items-center justify-center gap-1 text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">应用未找到</p>
+          <p className="text-xs">链接可能已失效，或该版本已被删除。</p>
+        </div>
+      ) : (
+        <div className="p-4 sm:p-5">
+          <AppRuntime spec={spec} appId={id === 'draft' ? undefined : Number(id)} />
+        </div>
+      )}
     </div>
   );
 }

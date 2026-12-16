@@ -44,7 +44,23 @@ interface ListResponse<T> {
   limit: number;
 }
 
+let accountKey: string | null = null;
+
+/** Logged-in users own data by account id, so it follows them to any device. */
+export function setAccountOwner(userId: string | null) {
+  accountKey = userId ? `user_${userId}` : null;
+}
+
+export function isAccountOwner() {
+  return accountKey !== null;
+}
+
 export function getOwnerKey(): string {
+  return accountKey ?? getGuestKey();
+}
+
+/** Guest workspace key, kept in this browser only. */
+export function getGuestKey(): string {
   if (typeof window === 'undefined') return 'server';
   let key = window.localStorage.getItem(OWNER_STORAGE_KEY);
   if (!key) {
@@ -115,6 +131,7 @@ export function parseSpec(record: Pick<AppRecord, 'spec'> | null | undefined): A
 
 export const appsApi = {
   listMine: () => list<AppRecord>('apps', { owner_key: getOwnerKey() }),
+  listPublic: () => list<AppRecord>('apps', { is_public: true }, '-updated_at', 60),
   get: (id: number) => read<AppRecord>('apps', id),
   bySlug: async (slug: string) => {
     const result = await list<AppRecord>('apps', { slug }, '-updated_at', 1);
@@ -134,6 +151,113 @@ export const versionsApi = {
   create: (data: Pick<AppVersionRecord, 'app_id' | 'version' | 'spec' | 'instruction'>) =>
     insert<AppVersionRecord>('app_versions', data),
 };
+
+export interface InputStateRecord {
+  id: number;
+  app_id: number;
+  owner_key: string;
+  input_values: string;
+  method: string;
+  updated_at?: string;
+}
+
+export interface SavedInputState {
+  id: number;
+  values: Record<string, number>;
+  method: string | null;
+}
+
+export const inputStatesApi = {
+  /** Latest saved inputs for this app in the current browser workspace. */
+  load: async (appId: number): Promise<SavedInputState | null> => {
+    const result = await list<InputStateRecord>(
+      'app_input_states',
+      { app_id: appId, owner_key: getOwnerKey() },
+      '-updated_at',
+      1,
+    );
+    const record = result.items[0];
+    if (!record) return null;
+    let values: Record<string, number> = {};
+    try {
+      const parsed = JSON.parse(record.input_values || '{}') as Record<string, unknown>;
+      values = Object.fromEntries(
+        Object.entries(parsed).filter(([, value]) => typeof value === 'number' && Number.isFinite(value)),
+      ) as Record<string, number>;
+    } catch {
+      values = {};
+    }
+    return { id: record.id, values, method: record.method || null };
+  },
+  save: async (
+    appId: number,
+    values: Record<string, number>,
+    method: string,
+    existingId: number | null,
+  ): Promise<number> => {
+    const data = { input_values: JSON.stringify(values), method };
+    if (existingId) {
+      const updated = await patch<InputStateRecord>('app_input_states', existingId, data);
+      return updated.id;
+    }
+    const created = await insert<InputStateRecord>('app_input_states', {
+      app_id: appId,
+      owner_key: getOwnerKey(),
+      ...data,
+    });
+    return created.id;
+  },
+};
+
+/** Move apps created as a guest in this browser into the signed-in account. */
+export async function claimGuestApps(): Promise<number> {
+  if (!accountKey) return 0;
+  const guestKey = getGuestKey();
+  const [apps, states] = await Promise.all([
+    list<AppRecord>('apps', { owner_key: guestKey }, '-updated_at', 200),
+    list<InputStateRecord>('app_input_states', { owner_key: guestKey }, '-updated_at', 200),
+  ]);
+  await Promise.all([
+    ...apps.items.map((item) => patch('apps', item.id, { owner_key: accountKey })),
+    ...states.items.map((item) => patch('app_input_states', item.id, { owner_key: accountKey })),
+  ]);
+  return apps.items.length;
+}
+
+/** Copy a public app into the current workspace (plaza "remix"). */
+export async function remixApp(source: AppRecord): Promise<AppRecord> {
+  const record = await appsApi.create({
+    title: source.title,
+    tagline: source.tagline,
+    prompt: source.prompt,
+    spec: source.spec,
+    kind: source.kind,
+    version: 1,
+    favorite: false,
+    is_public: false,
+    model: source.model,
+  });
+  await versionsApi.create({
+    app_id: record.id,
+    version: 1,
+    spec: source.spec,
+    instruction: `从广场复制「${source.title}」`,
+  });
+  return record;
+}
+
+/** Download the spec as a JSON file the runtime can render again. */
+export function exportSpec(spec: AppSpec, name: string) {
+  const blob = new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${name || 'atoms-app'}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 export interface GenerateOptions {
   prompt: string;

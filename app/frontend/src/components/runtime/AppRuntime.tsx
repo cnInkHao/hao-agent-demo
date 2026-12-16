@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { inputStatesApi } from '@/lib/atoms-store';
 import {
   Area,
   AreaChart,
@@ -60,7 +61,7 @@ function InputControl({
             step={input.step}
             onChange={(event) => {
               const next = Number(event.target.value);
-              onChange(Number.isFinite(next) ? clamp(next) : input.min);
+              if (event.target.value !== '' && Number.isFinite(next)) onChange(next);
             }}
             className="h-8 w-24 rounded-lg border border-input bg-background px-2 text-right text-sm font-semibold tabular-nums text-foreground outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40"
           />
@@ -78,6 +79,11 @@ function InputControl({
         />
       ) : null}
       {input.help ? <p className="text-xs leading-relaxed text-muted-foreground">{input.help}</p> : null}
+      {value < input.min || value > input.max ? (
+        <p className="text-[11px] font-medium text-foreground">
+          超出常用范围（{input.min}–{input.max}），仍按你输入的数值精确计算
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -87,11 +93,13 @@ function ResultCard({
   formatted,
   hint,
   emphasis,
+  formula,
 }: {
   label: string;
   formatted: string;
   hint?: string;
   emphasis?: boolean;
+  formula?: string;
 }) {
   return (
     <div
@@ -112,18 +120,112 @@ function ResultCard({
         {formatted}
       </span>
       {hint ? <span className="text-[11px] leading-snug text-muted-foreground">{hint}</span> : null}
+      {formula ? (
+        <span className="mt-1 break-all font-mono text-[10px] leading-snug text-muted-foreground" title="由代码按此公式计算">
+          = {formula}
+        </span>
+      ) : null}
     </div>
   );
 }
 
-export function AppRuntime({ spec, className }: { spec: AppSpec; className?: string }) {
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+const SAVE_LABEL: Record<SaveStatus, string> = {
+  idle: '',
+  saving: '保存中…',
+  saved: '已自动保存',
+  error: '保存失败，修改后会重试',
+};
+
+/** Restore saved values onto the current spec, dropping unknown ids and clamping to range. */
+function mergeSaved(spec: AppSpec, saved: Record<string, number>) {
+  const base = defaultValues(spec);
+  spec.inputs.forEach((input) => {
+    const value = saved[input.id];
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      base[input.id] = value;
+    }
+  });
+  return base;
+}
+
+export function AppRuntime({
+  spec,
+  appId,
+  className,
+}: {
+  spec: AppSpec;
+  appId?: number;
+  className?: string;
+}) {
   const [values, setValues] = useState<Record<string, number>>(() => defaultValues(spec));
   const [method, setMethod] = useState<RepaymentMethod>(spec.loan?.method ?? 'equal_payment');
+  const [hydrated, setHydrated] = useState(!appId);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const stateIdRef = useRef<number | null>(null);
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
+    const initialMethod = spec.loan?.method ?? 'equal_payment';
     setValues(defaultValues(spec));
-    setMethod(spec.loan?.method ?? 'equal_payment');
-  }, [spec]);
+    setMethod(initialMethod);
+    dirtyRef.current = false;
+    stateIdRef.current = null;
+    setSaveStatus('idle');
+
+    if (!appId) {
+      setHydrated(true);
+      return;
+    }
+    setHydrated(false);
+    inputStatesApi
+      .load(appId)
+      .then((saved) => {
+        if (cancelled || !saved) return;
+        stateIdRef.current = saved.id;
+        setValues(mergeSaved(spec, saved.values));
+        if (saved.method === 'equal_payment' || saved.method === 'equal_principal') {
+          setMethod(saved.method);
+        }
+        setSaveStatus('saved');
+      })
+      .catch(() => {
+        // Fall back to defaults; the next edit will try to save again.
+      })
+      .finally(() => {
+        if (!cancelled) setHydrated(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [spec, appId]);
+
+  useEffect(() => {
+    if (!appId || !hydrated || !dirtyRef.current) return;
+    setSaveStatus('saving');
+    const timer = window.setTimeout(() => {
+      inputStatesApi
+        .save(appId, values, method, stateIdRef.current)
+        .then((id) => {
+          stateIdRef.current = id;
+          setSaveStatus('saved');
+        })
+        .catch(() => setSaveStatus('error'));
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [appId, hydrated, values, method]);
+
+  const editValues = (updater: (prev: Record<string, number>) => Record<string, number>) => {
+    dirtyRef.current = true;
+    setValues(updater);
+  };
+
+  const editMethod = (next: RepaymentMethod) => {
+    dirtyRef.current = true;
+    setMethod(next);
+  };
 
   const resolved = useMemo(() => resolveApp(spec, values, method), [spec, values, method]);
 
@@ -159,13 +261,26 @@ export function AppRuntime({ spec, className }: { spec: AppSpec; className?: str
     <div className={cn('grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]', className)}>
       <section className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-4">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">参数输入</h3>
+          <div className="flex items-baseline gap-2">
+            <h3 className="text-sm font-semibold text-foreground">参数输入</h3>
+            {appId && saveStatus !== 'idle' ? (
+              <span
+                role="status"
+                className={cn(
+                  'text-[11px]',
+                  saveStatus === 'error' ? 'text-destructive' : 'text-muted-foreground',
+                )}
+              >
+                {SAVE_LABEL[saveStatus]}
+              </span>
+            ) : null}
+          </div>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
-            onClick={() => setValues(defaultValues(spec))}
+            onClick={() => editValues(() => defaultValues(spec))}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             重置
@@ -178,7 +293,7 @@ export function AppRuntime({ spec, className }: { spec: AppSpec; className?: str
               key={input.id}
               input={input}
               value={values[input.id] ?? input.default}
-              onChange={(next) => setValues((prev) => ({ ...prev, [input.id]: next }))}
+              onChange={(next) => editValues((prev) => ({ ...prev, [input.id]: next }))}
             />
           ))}
         </div>
@@ -197,7 +312,7 @@ export function AppRuntime({ spec, className }: { spec: AppSpec; className?: str
                   role="tab"
                   type="button"
                   aria-selected={method === option}
-                  onClick={() => setMethod(option)}
+                  onClick={() => editMethod(option)}
                   className={cn(
                     'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                     method === option
@@ -222,6 +337,7 @@ export function AppRuntime({ spec, className }: { spec: AppSpec; className?: str
               formatted={output.formatted}
               hint={output.hint}
               emphasis={output.emphasis}
+              formula={output.formula}
             />
           ))}
         </div>

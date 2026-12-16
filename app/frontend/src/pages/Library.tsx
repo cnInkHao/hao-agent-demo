@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowUpRight, Copy, Loader2, Search, Star, Trash2, Wand2 } from 'lucide-react';
-import { AppHeader, PageShell } from '@/components/AppShell';
+import { AppHeader, OWNER_CHANGED_EVENT, PageShell } from '@/components/AppShell';
+import { useOwner } from '@/hooks/use-owner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,8 +43,16 @@ export default function Library() {
     }
   };
 
+  const { ready, user } = useOwner();
+
   useEffect(() => {
-    void load();
+    if (ready) void load();
+  }, [ready, user?.id]);
+
+  useEffect(() => {
+    const reload = () => void load();
+    window.addEventListener(OWNER_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(OWNER_CHANGED_EVENT, reload);
   }, []);
 
   const filtered = useMemo(() => {
@@ -107,6 +116,7 @@ export default function Library() {
             </h1>
             <p className="text-sm text-muted-foreground">
               共 {records.length} 个应用，收藏的会排在前面；点开可继续用自然语言迭代。
+              {ready ? (user ? '已登录：换设备登录同一账号也能看到。' : '游客模式：登录后会自动合并到账号，跨设备可见。') : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">

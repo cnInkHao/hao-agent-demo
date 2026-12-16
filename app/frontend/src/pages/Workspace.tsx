@@ -5,6 +5,9 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
+  FlaskConical,
+  ShieldCheck,
   Loader2,
   PanelRight,
   Play,
@@ -20,9 +23,12 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { useOwner } from '@/hooks/use-owner';
+import { runSelfCheck } from '@/lib/self-check';
 import {
   appsApi,
   errorMessage,
+  exportSpec,
   generatePlan,
   generateSpec,
   parseSpec,
@@ -31,6 +37,27 @@ import {
   type AppVersionRecord,
 } from '@/lib/atoms-store';
 import { BUILTIN_MORTGAGE_SPEC } from '@/lib/builtin-spec';
+import { OFFLINE_MODEL, offlinePlan, offlineSpec } from '@/lib/offline-agent';
+import { applyLocalEdits, LOCAL_EDIT_EXAMPLES } from '@/lib/local-edit';
+
+const MODEL_TIMEOUT_MS = 60_000;
+
+/** Reject a model call that hangs so the offline path can take over. */
+function withTimeout<T>(promise: Promise<T>, ms = MODEL_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(`模型响应超过 ${ms / 1000} 秒`)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 import { defaultValues, resolveApp, type AppSpec, type SpecPlan } from '@/lib/spec';
 
 const EXAMPLES = [
@@ -72,9 +99,9 @@ export default function Workspace() {
   const [prompt, setPrompt] = useState('');
   const [instruction, setInstruction] = useState('');
   const [steps, setSteps] = useState<TraceStep[]>([
-    { id: 'plan', label: '理解需求', status: 'pending' },
-    { id: 'spec', label: '生成工具规格', status: 'pending' },
-    { id: 'check', label: '校验并保存', status: 'pending' },
+    { id: 'plan', label: '规划 Agent · 理解需求', status: 'pending' },
+    { id: 'spec', label: '构建 Agent · 生成工具规格', status: 'pending' },
+    { id: 'check', label: '质检 Agent · 运行时自检并保存', status: 'pending' },
   ]);
   const [spec, setSpec] = useState<AppSpec | null>(null);
   const [app, setApp] = useState<AppRecord | null>(null);
@@ -85,6 +112,12 @@ export default function Workspace() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loadingApp, setLoadingApp] = useState(Boolean(id));
   const planRef = useRef<SpecPlan | null>(null);
+  const [drill, setDrill] = useState(false);
+  useOwner();
+
+  /** Fault drill: force the model path to fail so the offline fallback runs. */
+  const callModel = <T,>(request: () => Promise<T>) =>
+    drill ? Promise.reject(new Error('故障演练：已模拟模型不可用')) : withTimeout(request());
 
   const loadApp = useCallback(async (appId: number) => {
     setLoadingApp(true);
@@ -166,38 +199,69 @@ export default function Workspace() {
     setVersions([]);
     setTab('preview');
     setSteps([
-      { id: 'plan', label: '理解需求', status: 'running' },
-      { id: 'spec', label: '生成工具规格', status: 'pending' },
-      { id: 'check', label: '校验并保存', status: 'pending' },
+      { id: 'plan', label: '规划 Agent · 理解需求', status: 'running' },
+      { id: 'spec', label: '构建 Agent · 生成工具规格', status: 'pending' },
+      { id: 'check', label: '质检 Agent · 运行时自检并保存', status: 'pending' },
     ]);
 
     try {
-      const plan = await generatePlan(trimmed);
+      let offline = false;
+      let fallbackReason = '';
+      let plan: SpecPlan;
+      try {
+        plan = await callModel(() => generatePlan(trimmed));
+      } catch (error) {
+        offline = true;
+        fallbackReason = errorMessage(error);
+        plan = offlinePlan(trimmed);
+      }
       planRef.current = plan;
       updateStep('plan', {
         status: 'done',
-        meta: plan.kind === 'loan' ? '贷款类' : plan.kind === 'savings' ? '储蓄类' : '通用计算',
-        detail: `${plan.summary}\n模块：${plan.modules.join(' · ')}`,
+        meta: offline ? '本地规则' : plan.kind === 'loan' ? '贷款类' : plan.kind === 'savings' ? '储蓄类' : '通用计算',
+        detail: `${offline ? `模型不可用（${fallbackReason}），已切换本地规则引擎。\n` : ''}${plan.summary}\n模块：${plan.modules.join(' · ')}`,
       });
       updateStep('spec', { status: 'running' });
 
-      const nextSpec = await generateSpec({ prompt: trimmed, plan });
-      updateStep('spec', { status: 'done', detail: stepDetailForSpec(nextSpec) });
+      let nextSpec: AppSpec;
+      if (offline) {
+        nextSpec = offlineSpec(trimmed);
+      } else {
+        try {
+          nextSpec = await callModel(() => generateSpec({ prompt: trimmed, plan }));
+        } catch (error) {
+          offline = true;
+          fallbackReason = errorMessage(error);
+          nextSpec = offlineSpec(trimmed);
+        }
+      }
+      updateStep('spec', {
+        status: 'done',
+        meta: offline ? '本地模板' : undefined,
+        detail: offline
+          ? `模型不可用（${fallbackReason}），已用本地模板「${nextSpec.title}」生成：${stepDetailForSpec(nextSpec)}`
+          : stepDetailForSpec(nextSpec),
+      });
+      if (offline) {
+        toast.warning('模型暂不可用，已使用本地模板生成', { description: fallbackReason });
+      }
       updateStep('check', { status: 'running' });
 
       const probe = resolveApp(nextSpec, defaultValues(nextSpec), nextSpec.loan?.method ?? 'equal_payment');
+      const check = runSelfCheck(nextSpec);
+      const checkText = `运行时自检 ${check.passed}/${check.total} 通过${check.issues.length ? `（${check.issues.join('；')}）` : ''}`;
       setSpec(nextSpec);
 
       try {
         await persistNewApp(nextSpec, trimmed);
         updateStep('check', {
           status: 'done',
-          detail: `所有公式求值通过（${nextSpec.outputs.length} 项），已保存到应用库。`,
+          detail: `${checkText}，已保存到应用库。`,
         });
       } catch (error) {
         updateStep('check', {
           status: 'done',
-          detail: `公式校验通过，但保存到应用库失败：${errorMessage(error)}。可点击「保存到应用库」重试。`,
+          detail: `${checkText}，已用草稿模式预览；保存到应用库失败：${errorMessage(error)}。网络恢复后可点击「保存到应用库」。`,
         });
         setNotice('本次结果尚未保存');
       }
@@ -253,18 +317,49 @@ export default function Workspace() {
     if (!trimmed || !spec || !app || iterating) return;
 
     setIterating(true);
+    const stepId = `iter-${Date.now()}`;
+    const startedAt = Date.now();
     setSteps((prev) => [
       ...prev,
-      { id: `iter-${Date.now()}`, label: `应用修改：${trimmed}`, status: 'running' },
+      {
+        id: stepId,
+        label: `应用修改：${trimmed}`,
+        status: 'running',
+        detail: '智能体正在基于当前版本改写规格…',
+      },
     ]);
-    const stepId = `iter-${Date.now()}`;
+    const ticker = window.setInterval(() => {
+      const seconds = Math.round((Date.now() - startedAt) / 1000);
+      updateStep(stepId, {
+        meta: `${seconds}s`,
+        detail:
+          seconds < 20
+            ? '智能体正在基于当前版本改写规格…'
+            : '修改内容较多，仍在生成与校验中，通常不超过 1 分钟…',
+      });
+    }, 1000);
 
     try {
-      const nextSpec = await generateSpec({
-        prompt: app.prompt || spec.title,
-        baseSpec: spec,
-        instruction: trimmed,
-      });
+      let nextSpec: AppSpec;
+      let offlineNote = '';
+      try {
+        nextSpec = await callModel(() =>
+          generateSpec({ prompt: app.prompt || spec.title, baseSpec: spec, instruction: trimmed }),
+        );
+      } catch (modelError) {
+        const reason = errorMessage(modelError);
+        let local;
+        try {
+          local = applyLocalEdits(spec, trimmed);
+        } catch (editError) {
+          throw new Error(`模型不可用（${reason}）；${errorMessage(editError)}`);
+        }
+        nextSpec = { ...local.spec, model: OFFLINE_MODEL };
+        offlineNote = `模型不可用（${reason}），已用本地规则修改：${local.changes.join('；')}。`;
+      }
+      if (JSON.stringify({ ...nextSpec, model: '' }) === JSON.stringify({ ...spec, model: '' })) {
+        throw new Error('这条修改没有带来任何变化');
+      }
       const nextVersion = (app.version ?? 1) + 1;
       await appsApi.update(app.id, {
         spec: JSON.stringify(nextSpec),
@@ -284,15 +379,23 @@ export default function Workspace() {
       setApp({ ...app, spec: JSON.stringify(nextSpec), version: nextVersion, title: nextSpec.title });
       setVersions((prev) => [created, ...prev]);
       setInstruction('');
+      window.clearInterval(ticker);
       updateStep(stepId, {
         status: 'done',
-        detail: `已生成 v${nextVersion}：${stepDetailForSpec(nextSpec)}`,
+        meta: `${Math.round((Date.now() - startedAt) / 1000)}s`,
+        detail: `${offlineNote ? `${offlineNote}\n` : ''}已生成 v${nextVersion}：${stepDetailForSpec(nextSpec)}；运行时自检 ${runSelfCheck(nextSpec).passed}/${runSelfCheck(nextSpec).total} 通过，右侧预览已刷新。`,
       });
-      toast.success(`已更新到 v${nextVersion}`);
+      toast.success(`已更新到 v${nextVersion}`, offlineNote ? { description: '本地规则' } : undefined);
     } catch (error) {
-      updateStep(stepId, { status: 'error', detail: errorMessage(error) });
+      window.clearInterval(ticker);
+      updateStep(stepId, {
+        status: 'error',
+        meta: `${Math.round((Date.now() - startedAt) / 1000)}s`,
+        detail: `${errorMessage(error)}。当前版本未改动，可调整描述后重试。`,
+      });
       toast.error('迭代失败', { description: errorMessage(error) });
     } finally {
+      window.clearInterval(ticker);
       setIterating(false);
     }
   };
@@ -349,6 +452,7 @@ export default function Workspace() {
   };
 
   const specText = useMemo(() => (spec ? JSON.stringify(spec, null, 2) : ''), [spec]);
+  const selfCheck = useMemo(() => (spec ? runSelfCheck(spec) : null), [spec]);
   const busy = running || iterating;
 
   return (
@@ -440,6 +544,11 @@ export default function Workspace() {
                 </button>
                 继续体验。
               </p>
+              <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-[11px] text-muted-foreground">
+                <FlaskConical className="h-3.5 w-3.5 text-accent" aria-hidden />
+                <span className="flex-1">故障演练：模拟模型不可用（验证无 Key 也能生成）</span>
+                <Switch checked={drill} onCheckedChange={setDrill} aria-label="故障演练" className="scale-90" />
+              </label>
             </section>
 
             {steps.length ? (
@@ -471,9 +580,21 @@ export default function Workspace() {
                   value={instruction}
                   onChange={(event) => setInstruction(event.target.value)}
                   rows={3}
-                  placeholder="例如：支持等额本金还款方式，并把提前还款改成可选开关"
+                  placeholder="例如：增加一个每月收入输入项，显示月供占每月收入的比例"
                   className="resize-none rounded-xl border-border bg-background text-sm focus-visible:ring-primary/40"
                 />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {LOCAL_EDIT_EXAMPLES.slice(0, 4).map((example) => (
+                    <button
+                      key={example}
+                      type="button"
+                      onClick={() => setInstruction(example)}
+                      className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                    >
+                      {example}
+                    </button>
+                  ))}
+                </div>
                 <Button
                   type="button"
                   onClick={handleIterate}
@@ -509,6 +630,31 @@ export default function Workspace() {
               </div>
 
               <div className="ml-auto flex items-center gap-1.5">
+                {selfCheck ? (
+                  <span
+                    title={selfCheck.issues.join('；') || '默认值、最小值、最大值三组输入全部可计算'}
+                    className={cn(
+                      'mr-1 hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex',
+                      selfCheck.issues.length ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary',
+                    )}
+                  >
+                    <ShieldCheck className="h-3 w-3" aria-hidden />
+                    自检 {selfCheck.passed}/{selfCheck.total}
+                  </span>
+                ) : null}
+                {spec ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
+                    onClick={() => exportSpec(spec, app?.slug ?? spec.title)}
+                    aria-label="导出规格 JSON"
+                    title="导出规格 JSON"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </Button>
+                ) : null}
                 {app ? (
                   <>
                     <Switch
@@ -575,7 +721,8 @@ export default function Workspace() {
               ) : tab === 'preview' ? (
                 spec ? (
                   <AppFrame
-                    src={app ? `/render/${app.id}` : '/render/draft'}
+                    key={app ? `${app.id}-v${app.version ?? 1}` : 'draft'}
+                    src={app ? `/render/${app.id}?v=${app.version ?? 1}` : '/render/draft'}
                     title={spec.title}
                     minHeight={620}
                   />

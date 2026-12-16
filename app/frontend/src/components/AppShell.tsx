@@ -1,8 +1,71 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Moon, Sun, UserRound } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwner } from '@/hooks/use-owner';
+import { claimGuestApps } from '@/lib/atoms-store';
 import { cn } from '@/lib/utils';
+
+export const OWNER_CHANGED_EVENT = 'atoms:owner-changed';
+
+function AccountButton() {
+  const { login, logout } = useAuth();
+  const { ready, user } = useOwner();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    claimGuestApps()
+      .then((count) => {
+        if (count) toast.success(`已把本机 ${count} 个游客应用合并到你的账号`);
+        window.dispatchEvent(new Event(OWNER_CHANGED_EVENT));
+      })
+      .catch(() => {
+        // Guest apps stay in this browser; they can be claimed on the next visit.
+      });
+  }, [user?.id]);
+
+  if (!ready) {
+    return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="正在检查登录状态" />;
+  }
+  if (!user) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="hidden rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground md:inline">
+          游客模式 · 数据仅存本机
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => void login()}
+          className="h-8 gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          <LogIn className="h-3.5 w-3.5" aria-hidden />
+          登录 / 注册
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="hidden max-w-[160px] items-center gap-1.5 truncate rounded-full bg-primary/[0.08] px-2.5 py-1 text-[11px] font-medium text-primary md:flex">
+        <UserRound className="h-3 w-3 shrink-0" aria-hidden />
+        <span className="truncate">{user.name || user.email}</span>
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={() => void logout()}
+        aria-label="退出登录"
+        className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
+      >
+        <LogOut className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+}
 
 const THEME_KEY = 'atoms-demo-theme';
 const LOGO_SRC = '/logo-mark.png';
@@ -67,6 +130,7 @@ export function useTheme() {
 const NAV = [
   { to: '/', label: '生成工作台' },
   { to: '/apps', label: '应用库' },
+  { to: '/plaza', label: '广场' },
 ];
 
 export function AppHeader({ children }: { children?: React.ReactNode }) {
@@ -116,6 +180,7 @@ export function AppHeader({ children }: { children?: React.ReactNode }) {
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
+          <AccountButton />
         </div>
       </div>
     </header>
