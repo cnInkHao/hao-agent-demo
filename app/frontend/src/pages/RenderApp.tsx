@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import ReactRuntime from '@/components/runtime/ReactRuntime';
 import { AppRuntime } from '@/components/runtime/AppRuntime';
 import { useOwner } from '@/hooks/use-owner';
 import { appsApi, parseSpec } from '@/lib/atoms-store';
@@ -75,7 +76,7 @@ export default function RenderApp() {
         </div>
       ) : (
         <div className="p-4 sm:p-5">
-          <AppRuntime spec={spec} appId={id === 'draft' ? undefined : Number(id)} />
+          {spec.program ? <ReactRuntime program={spec.program} id={id === 'draft' ? undefined : Number(id)} /> : <AppRuntime spec={spec} appId={id === 'draft' ? undefined : Number(id)} />}
         </div>
       )}
     </div>

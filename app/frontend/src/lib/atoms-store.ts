@@ -103,11 +103,10 @@ export const versionsApi = {
     call<{ items: AppVersionRecord[] }>(`${API_ROOT}/apps/${appId}/versions`, 'GET').then(
       (result) => result.items ?? [],
     ),
-  create: (data: Pick<AppVersionRecord, 'app_id' | 'version' | 'spec' | 'instruction'>) =>
-    call<AppVersionRecord>(`${API_ROOT}/apps/${data.app_id}/versions`, 'POST', {
-      version: data.version,
-      spec: data.spec,
-      instruction: data.instruction,
+  commit: (id: number, version: number, spec: import('./spec').AppSpec, instruction: string) =>
+    call<AppRecord & {revision: AppVersionRecord}>(`${API_ROOT}/apps/${id}`, 'PUT', {
+      version, spec: JSON.stringify(spec), instruction: instruction.slice(0, 600),
+      title: spec.title, tagline: spec.tagline, kind: spec.kind, model: spec.model ?? '',
     }),
 };
 
@@ -120,6 +119,30 @@ export interface SavedInputState {
 interface InputStateResponse {
   item: { id: number; values: string; method: string | null } | null;
 }
+
+export type Progress = {time:number; state:Record<string,unknown>; revision?:string; dirty?:boolean};
+export const progressApi = {
+  async load(id:number):Promise<Progress|null>{
+    const {item}=await call<InputStateResponse>(`${API_ROOT}/apps/${id}/inputs`,'GET');
+    if (item === null) return null;
+    if (item.method !== 'react') throw Error('进度类型不符');
+    const {time,state,revision='legacy'} = JSON.parse(item.values);
+    if (!state || typeof state !== 'object' || typeof revision !== 'string') throw Error('进度读取失败');
+    return {time,state,revision};
+  },
+  async save(id:number, {time,state}:Progress, expected_revision:string) {
+    const result = await call<{revision:string}>(`${API_ROOT}/apps/${id}/inputs`,'PUT',{
+      values:{time,state}, method:'react', expected_revision,
+    });
+    if (!result.revision) throw Error('未确认保存结果');
+    return result.revision;
+  },
+};
+export interface Blueprint { title:string; summary:string; checks:string[] }
+export const studio = {
+  plan:(prompt:string)=>call<Blueprint>('/api/v1/studio/plan','POST',{prompt},30000),
+  build:(data:Record<string,unknown>)=>call<{title:string;tagline:string;source:string;steps:import('./spec').Trial[]}>('/api/v1/studio/build','POST',data,90000),
+};
 
 export const inputStatesApi = {
   /** Latest saved inputs for this app in the current workspace. */

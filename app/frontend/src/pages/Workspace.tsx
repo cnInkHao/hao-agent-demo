@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AppHeader, PageShell } from '@/components/AppShell';
 import { AgentTrace, type TraceStep } from '@/components/builder/AgentTrace';
+import ReactRuntime from '@/components/runtime/ReactRuntime';
 import { AppFrame } from '@/components/builder/AppFrame';
 import { DRAFT_STORAGE_KEY } from '@/pages/RenderApp';
 import { Badge } from '@/components/ui/badge';
@@ -28,16 +29,20 @@ import { runSelfCheck } from '@/lib/self-check';
 import {
   appsApi,
   errorMessage,
+  getOwnerKey,
   exportSpec,
   generatePlan,
   generateSpec,
   parseSpec,
+  remixApp,
   versionsApi,
   type AppRecord,
   type AppVersionRecord,
 } from '@/lib/atoms-store';
 import { BUILTIN_MORTGAGE_SPEC } from '@/lib/builtin-spec';
-import { OFFLINE_MODEL, offlinePlan, offlineSpec } from '@/lib/offline-agent';
+import {readDraft, storeDraft, checkProgress} from '@/lib/react-draft';
+import { buildReact } from '@/lib/studio';
+import { OFFLINE_MODEL, offlinePlan, offlineSpec, matchTemplate } from '@/lib/offline-agent';
 import { applyLocalEdits, LOCAL_EDIT_EXAMPLES } from '@/lib/local-edit';
 
 const MODEL_TIMEOUT_MS = 60_000;
@@ -62,8 +67,8 @@ import { defaultValues, resolveApp, type AppSpec, type SpecPlan } from '@/lib/sp
 
 const EXAMPLES = [
   '一个能算房贷月供的计算器，带提前还款对比',
-  '每月定投 2000 元的复利计算器，看 10 年后的本金和收益',
-  '年终奖个税计算器，输入税前奖金看实际到手多少',
+  '做一个 2048 风格的数字合并游戏',
+  '待办清单，支持添加、勾选和删除',
 ];
 
 const TABS = [
@@ -87,6 +92,7 @@ function formatTime(value?: string) {
 }
 
 function stepDetailForSpec(spec: AppSpec) {
+  if(spec.program)return `React 应用 · ${spec.model==='local-react'?'本地示例':'模型生成'} · ${spec.program.steps.length} 步交互检查`;
   const chartText = spec.chart ? '，1 张结果图表' : '';
   const loanText = spec.kind === 'loan' ? '，含提前还款对比' : '';
   return `生成 ${spec.inputs.length} 个输入控件、${spec.outputs.length} 个结果指标${chartText}${loanText}`;
@@ -100,7 +106,7 @@ export default function Workspace() {
   const [instruction, setInstruction] = useState('');
   const [steps, setSteps] = useState<TraceStep[]>([
     { id: 'plan', label: '规划 Agent · 理解需求', status: 'pending' },
-    { id: 'spec', label: '构建 Agent · 生成工具规格', status: 'pending' },
+    { id: 'spec', label: '构建 Agent · 构建应用', status: 'pending' },
     { id: 'check', label: '质检 Agent · 运行时自检并保存', status: 'pending' },
   ]);
   const [spec, setSpec] = useState<AppSpec | null>(null);
@@ -111,9 +117,10 @@ export default function Workspace() {
   const [tab, setTab] = useState<TabId>('preview');
   const [notice, setNotice] = useState<string | null>(null);
   const [loadingApp, setLoadingApp] = useState(Boolean(id));
-  const planRef = useRef<SpecPlan | null>(null);
+  const createdId = useRef<number>();
   const [drill, setDrill] = useState(false);
-  useOwner();
+  const {ready: ownerReady} = useOwner();
+  const previewInstance = useRef(0);
 
   /** Fault drill: force the model path to fail so the offline fallback runs. */
   const callModel = <T,>(request: () => Promise<T>) =>
@@ -124,17 +131,22 @@ export default function Workspace() {
     try {
       const record = await appsApi.get(appId);
       const parsed = parseSpec(record);
+      previewInstance.current += 1;
       setApp(record);
       setSpec(parsed);
+      setLoadingApp(false);
       setPrompt(record.prompt ?? '');
-      const history = await versionsApi.listForApp(appId);
+      const history = record.is_mine === false ? [] : await versionsApi.listForApp(appId);
       setVersions(history);
       setSteps([
         {
           id: 'loaded',
           label: `已载入「${record.title}」`,
           status: 'done',
-          detail: `当前版本 v${record.version ?? 1}，可以在下方继续用自然语言调整。`,
+          detail:
+            record.is_mine === false
+              ? `这是他人公开的应用（v${record.version ?? 1}），你只能运行，输入只保存在你自己的空间。`
+              : `当前版本 v${record.version ?? 1}，可以在下方继续用自然语言调整。`,
         },
       ]);
     } catch (error) {
@@ -145,16 +157,28 @@ export default function Workspace() {
   }, []);
 
   useEffect(() => {
+    if (!ownerReady) return;
+    if (id && Number(id) === createdId.current) { createdId.current=undefined; return; }
+    const draft = readDraft();
+    if (draft) {
+      setSpec(draft.spec);
+      setApp(null);
+      setVersions([]);
+      setPrompt(draft.prompt);
+      setNotice('已恢复本页草稿，请重新保存');
+      setLoadingApp(false);
+      return;
+    }
     if (id) {
       void loadApp(Number(id));
     } else {
       setLoadingApp(false);
     }
-  }, [id, loadApp]);
+  }, [id, loadApp, ownerReady]);
 
   // Keep an unsaved draft available to the frame route so preview always works.
   useEffect(() => {
-    if (spec && !app) {
+    if (spec && !spec.program && !app) {
       window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(spec));
     }
   }, [spec, app]);
@@ -175,29 +199,57 @@ export default function Workspace() {
       is_public: true,
       model: nextSpec.model ?? '',
     });
+    const pending = nextSpec.program ? readDraft()?.progress : undefined;
+    if (pending) {
+      try { localStorage.setItem(`studio:${getOwnerKey()}:${record.id}`, JSON.stringify({...pending, revision:'empty', dirty:true})); } catch { /* 运行时仍会同步 */ }
+    }
+    storeDraft(null);
     setApp(record);
-    setVersions(await versionsApi.listForApp(record.id).catch(() => []));
+    createdId.current=record.id;
     navigate(`/build/${record.id}`, { replace: true });
+    setVersions(await versionsApi.listForApp(record.id).catch(() => []));
     return record;
   };
 
   const handleGenerate = async () => {
     const trimmed = prompt.trim();
-    if (!trimmed || running) return;
+    if (!trimmed || running || iterating) return;
 
     setRunning(true);
     setNotice(null);
-    setSpec(null);
-    setApp(null);
-    setVersions([]);
+    // 新产物通过试运行之前保留当前预览。
     setTab('preview');
     setSteps([
       { id: 'plan', label: '规划 Agent · 理解需求', status: 'running' },
-      { id: 'spec', label: '构建 Agent · 生成工具规格', status: 'pending' },
+      { id: 'spec', label: '构建 Agent · 构建应用', status: 'pending' },
       { id: 'check', label: '质检 Agent · 运行时自检并保存', status: 'pending' },
     ]);
 
     try {
+      if (!/计算器|房贷|月供|复利|体积计算|BMI计算/i.test(trimmed) || /2048|游戏|待办|todo/i.test(trimmed)) {
+        const next = await buildReact(trimmed,drill,(stage,detail)=>{
+          if(stage==='spec'){
+            updateStep('plan',{status:'done',detail});updateStep('spec',{status:'running'});
+          }else{
+            updateStep('spec',{status:'done'});updateStep('check',{status:'running',detail});
+          }
+        });
+        updateStep('spec',{status:'done',detail:stepDetailForSpec(next)});
+        previewInstance.current += 1;
+        storeDraft({spec: next, prompt: trimmed});
+        setSpec(next);setApp(null);setVersions([]);
+        try {
+          await persistNewApp(next,trimmed);
+          updateStep('check',{status:'done',detail:'编译通过，交互改变了界面与进度，已保存。'});
+        } catch(issue){
+          setNotice('本次结果尚未保存');updateStep('check',{status:'error',detail:errorMessage(issue)});
+        }
+        return;
+      }
+      const fallback=()=>{
+        if(matchTemplate(trimmed).key==='generic')throw Error('模型暂不可用，没有匹配的本地计算工具。');
+        return offlineSpec(trimmed);
+      };
       let offline = false;
       let fallbackReason = '';
       let plan: SpecPlan;
@@ -208,7 +260,7 @@ export default function Workspace() {
         fallbackReason = errorMessage(error);
         plan = offlinePlan(trimmed);
       }
-      planRef.current = plan;
+
       updateStep('plan', {
         status: 'done',
         meta: offline ? '本地规则' : plan.kind === 'loan' ? '贷款类' : plan.kind === 'savings' ? '储蓄类' : '通用计算',
@@ -218,14 +270,14 @@ export default function Workspace() {
 
       let nextSpec: AppSpec;
       if (offline) {
-        nextSpec = offlineSpec(trimmed);
+        nextSpec = fallback();
       } else {
         try {
           nextSpec = await callModel(() => generateSpec({ prompt: trimmed, plan }));
         } catch (error) {
           offline = true;
           fallbackReason = errorMessage(error);
-          nextSpec = offlineSpec(trimmed);
+          nextSpec = fallback();
         }
       }
       updateStep('spec', {
@@ -243,7 +295,7 @@ export default function Workspace() {
       const probe = resolveApp(nextSpec, defaultValues(nextSpec), nextSpec.loan?.method ?? 'equal_payment');
       const check = runSelfCheck(nextSpec);
       const checkText = `运行时自检 ${check.passed}/${check.total} 通过${check.issues.length ? `（${check.issues.join('；')}）` : ''}`;
-      setSpec(nextSpec);
+      setSpec(nextSpec);setApp(null);setVersions([]);
 
       try {
         await persistNewApp(nextSpec, trimmed);
@@ -279,9 +331,9 @@ export default function Workspace() {
     if (running) return;
     setRunning(true);
     setNotice(null);
-    setSteps([{ id: 'builtin', label: '载入内置模板（未调用模型）', status: 'running' }]);
+    setSteps([{ id: 'builtin', label: '载入房贷示例（未调用模型）', status: 'running' }]);
     try {
-      setSpec(BUILTIN_MORTGAGE_SPEC);
+      setApp(null);setVersions([]);setSpec(BUILTIN_MORTGAGE_SPEC);
       setPrompt(EXAMPLES[0]);
       setTab('preview');
       await persistNewApp(BUILTIN_MORTGAGE_SPEC, EXAMPLES[0]);
@@ -307,7 +359,7 @@ export default function Workspace() {
 
   const handleIterate = async () => {
     const trimmed = instruction.trim();
-    if (!trimmed || !spec || !app || iterating) return;
+    if (!trimmed || !spec || !app || iterating || readOnly) return;
 
     setIterating(true);
     const stepId = `iter-${Date.now()}`;
@@ -335,7 +387,10 @@ export default function Workspace() {
     try {
       let nextSpec: AppSpec;
       let offlineNote = '';
-      try {
+      if(spec.program){
+        nextSpec=await buildReact(app.prompt||spec.title,drill,(_,detail)=>updateStep(stepId,{detail}),spec,trimmed);
+        if(JSON.stringify(nextSpec.program)===JSON.stringify(spec.program))throw Error('源码和主题未变化');
+      } else try {
         nextSpec = await callModel(() =>
           generateSpec({ prompt: app.prompt || spec.title, baseSpec: spec, instruction: trimmed }),
         );
@@ -354,29 +409,17 @@ export default function Workspace() {
         throw new Error('这条修改没有带来任何变化');
       }
       const nextVersion = (app.version ?? 1) + 1;
-      await appsApi.update(app.id, {
-        spec: JSON.stringify(nextSpec),
-        version: nextVersion,
-        title: nextSpec.title,
-        tagline: nextSpec.tagline,
-        kind: nextSpec.kind,
-        model: nextSpec.model ?? '',
-      });
-      const created = await versionsApi.create({
-        app_id: app.id,
-        version: nextVersion,
-        spec: JSON.stringify(nextSpec),
-        instruction: trimmed,
-      });
+      await checkProgress(app.id, nextSpec);
+      const {revision: created, ...updated} = await versionsApi.commit(app.id, nextVersion, nextSpec, trimmed);
       setSpec(nextSpec);
-      setApp({ ...app, spec: JSON.stringify(nextSpec), version: nextVersion, title: nextSpec.title });
+      setApp(updated);
       setVersions((prev) => [created, ...prev]);
-      setInstruction('');
+      setTab('preview');setInstruction('');
       window.clearInterval(ticker);
       updateStep(stepId, {
         status: 'done',
         meta: `${Math.round((Date.now() - startedAt) / 1000)}s`,
-        detail: `${offlineNote ? `${offlineNote}\n` : ''}已生成 v${nextVersion}：${stepDetailForSpec(nextSpec)}；运行时自检 ${runSelfCheck(nextSpec).passed}/${runSelfCheck(nextSpec).total} 通过，右侧预览已刷新。`,
+        detail: `${offlineNote ? `${offlineNote}\n` : ''}已生成 v${nextVersion}：${stepDetailForSpec(nextSpec)}，右侧预览已刷新。`,
       });
       toast.success(`已更新到 v${nextVersion}`, offlineNote ? { description: '本地规则' } : undefined);
     } catch (error) {
@@ -384,7 +427,7 @@ export default function Workspace() {
       updateStep(stepId, {
         status: 'error',
         meta: `${Math.round((Date.now() - startedAt) / 1000)}s`,
-        detail: `${errorMessage(error)}。当前版本未改动，可调整描述后重试。`,
+        detail: `${errorMessage(error)}。未确认保存结果，请刷新核对版本后重试。`,
       });
       toast.error('迭代失败', { description: errorMessage(error) });
     } finally {
@@ -394,7 +437,7 @@ export default function Workspace() {
   };
 
   const handleRestore = async (record: AppVersionRecord) => {
-    if (!app || iterating) return;
+    if (!app || iterating || readOnly) return;
     const restored = parseSpec({ spec: record.spec });
     if (!restored) {
       toast.error('该版本数据无法解析');
@@ -403,15 +446,12 @@ export default function Workspace() {
     setIterating(true);
     try {
       const nextVersion = (app.version ?? 1) + 1;
-      await appsApi.update(app.id, { spec: record.spec, version: nextVersion });
-      const created = await versionsApi.create({
-        app_id: app.id,
-        version: nextVersion,
-        spec: record.spec,
-        instruction: `回滚到 v${record.version}`,
-      });
+      await checkProgress(app.id, restored);
+      const {revision: created, ...updated} = await versionsApi.commit(
+        app.id, nextVersion, restored, `回滚到 v${record.version}`,
+      );
       setSpec(restored);
-      setApp({ ...app, spec: record.spec, version: nextVersion });
+      setApp(updated);
       setVersions((prev) => [created, ...prev]);
       setTab('preview');
       toast.success(`已回滚到 v${record.version}，并记录为 v${nextVersion}`);
@@ -444,8 +484,28 @@ export default function Workspace() {
     }
   };
 
+  const readOnly = Boolean(app && app.is_mine === false);
+  const [remixing, setRemixing] = useState(false);
+
+  const handleRemix = async () => {
+    if (!app || remixing) return;
+    setRemixing(true);
+    try {
+      const created = await remixApp(app);
+      toast.success('已复制到你的应用库，可以继续迭代了');
+      navigate(`/build/${created.id}`);
+    } catch (error) {
+      toast.error('复制失败', { description: errorMessage(error) });
+    } finally {
+      setRemixing(false);
+    }
+  };
+
   const specText = useMemo(() => (spec ? JSON.stringify(spec, null, 2) : ''), [spec]);
-  const selfCheck = useMemo(() => (spec ? runSelfCheck(spec) : null), [spec]);
+  const selfCheck = useMemo(() => (spec && !spec.program ? runSelfCheck(spec) : null), [spec]);
+  const previous=versions.find(v=>v.version===(app?.version??1)-1);
+  const before=previous?parseSpec(previous)?.program:undefined;
+  const codeText=spec?.program?`/* 主题 ${JSON.stringify(spec.program.theme)} */\n${spec.program.source}`:specText;
   const busy = running || iterating;
 
   return (
@@ -463,13 +523,13 @@ export default function Workspace() {
         <section className="space-y-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/[0.08] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
             <Sparkles className="h-3 w-3" aria-hidden />
-            Agent Workspace
+            智能体工作台
           </span>
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-foreground sm:text-[42px] sm:leading-[1.1]">
-            把一句话需求，变成能用的计算工具
+            用一句话，生成可运行的应用
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            描述你想要的工具，智能体拆解需求、生成规格并直接渲染成可交互页面。每次生成都会保存到应用库，还可以继续用自然语言迭代。
+            描述你想做的应用，在预览里直接试用。你可以查看源码、继续修改，也可以回到以前的版本。
           </p>
         </section>
 
@@ -477,14 +537,14 @@ export default function Workspace() {
           <div className="space-y-4">
             <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <label htmlFor="prompt" className="text-sm font-semibold text-foreground">
-                想做什么工具？
+                想做什么应用？
               </label>
               <Textarea
-                id="prompt"
+                id="prompt" maxLength={600} disabled={busy}
                 value={prompt}
                 onChange={(event) => setPrompt(event.target.value)}
                 rows={4}
-                placeholder="例如：一个能算房贷月供的计算器，带提前还款对比"
+                placeholder="例如：做个三队抢答计分牌，每队可以加分、扣分"
                 className="mt-2 resize-none rounded-xl border-border bg-background text-sm leading-relaxed focus-visible:ring-primary/40"
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -521,7 +581,7 @@ export default function Workspace() {
                 ) : (
                   <>
                     <Wand2 className="h-4 w-4" aria-hidden />
-                    生成小工具
+                    生成应用
                   </>
                 )}
               </Button>
@@ -533,7 +593,7 @@ export default function Workspace() {
                   disabled={busy}
                   className="mx-1 underline decoration-dotted underline-offset-2 hover:text-foreground disabled:opacity-50"
                 >
-                  载入内置模板
+                  载入房贷示例
                 </button>
                 继续体验。
               </p>
@@ -561,7 +621,23 @@ export default function Workspace() {
               </section>
             ) : null}
 
-            {app ? (
+            {readOnly ? (
+              <section className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 shadow-sm">
+                <h2 className="text-sm font-semibold text-foreground">只读模式</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  这是他人公开的应用，你不能修改它。你的使用进度只保存在你自己的空间，不会影响作者或其他访客。
+                </p>
+                <Button
+                  type="button"
+                  onClick={() => void handleRemix()}
+                  disabled={remixing}
+                  className="mt-3 h-10 w-full gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {remixing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  复制到我的应用库再迭代
+                </Button>
+              </section>
+            ) : app ? (
               <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">继续迭代</h2>
@@ -570,14 +646,14 @@ export default function Workspace() {
                   </Badge>
                 </div>
                 <Textarea
-                  value={instruction}
+                  value={instruction} maxLength={600} disabled={busy}
                   onChange={(event) => setInstruction(event.target.value)}
                   rows={3}
-                  placeholder="例如：增加一个每月收入输入项，显示月供占每月收入的比例"
+                  placeholder={spec?.program?"例如：把主题色改成深蓝色":"例如：增加一个每月收入输入项，显示月供占每月收入的比例"}
                   className="resize-none rounded-xl border-border bg-background text-sm focus-visible:ring-primary/40"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {LOCAL_EDIT_EXAMPLES.slice(0, 4).map((example) => (
+                  {(spec?.program?['主题改成绿色','按钮改成紫色',...(spec.program.source.includes('--board')?['把棋盘背景改成深蓝色']:[])]:LOCAL_EDIT_EXAMPLES.slice(0, 4)).map((example) => (
                     <button
                       key={example}
                       type="button"
@@ -617,7 +693,7 @@ export default function Workspace() {
                     {spec?.title ?? '实时预览'}
                   </p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {spec ? spec.tagline : '生成后立刻在这里运行'}
+                    {spec?.program ? (spec.model==='local-react'?'本地示例':'React 源码生成')+' · '+spec.tagline : spec ? spec.tagline : '生成后立刻在这里运行'}
                   </p>
                 </div>
               </div>
@@ -650,6 +726,8 @@ export default function Workspace() {
                 ) : null}
                 {app ? (
                   <>
+                    {readOnly ? null : (
+                    <>
                     <Switch
                       checked={Boolean(app.is_public)}
                       onCheckedChange={(next) => void togglePublish(next)}
@@ -657,6 +735,8 @@ export default function Workspace() {
                       className="scale-90"
                     />
                     <span className="mr-1 text-[11px] text-muted-foreground">公开</span>
+                    </>
+                    )}
                     <Button
                       type="button"
                       variant="ghost"
@@ -695,7 +775,7 @@ export default function Workspace() {
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  {item.label}
+                  {item.id==='spec'&&spec?.program?'React 源码':item.label}
                 </button>
               ))}
               {notice ? (
@@ -706,13 +786,15 @@ export default function Workspace() {
             </div>
 
             <div className="bg-background p-4 sm:p-5">
-              {loadingApp ? (
+              {loadingApp || (spec?.program && !ownerReady) ? (
                 <div className="flex h-[420px] items-center justify-center text-sm text-muted-foreground">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
                   正在载入应用…
                 </div>
               ) : tab === 'preview' ? (
-                spec ? (
+                spec?.program ? (
+                  <ReactRuntime key={`${previewInstance.current}:${app?.version ?? 1}`} program={spec.program} id={app?.id} />
+                ) : spec ? (
                   <AppFrame
                     key={app ? `${app.id}-v${app.version ?? 1}` : 'draft'}
                     src={app ? `/render/${app.id}?v=${app.version ?? 1}` : '/render/draft'}
@@ -724,16 +806,17 @@ export default function Workspace() {
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
                       <Sparkles className="h-5 w-5 text-primary" aria-hidden />
                     </span>
-                    <p className="text-sm font-semibold text-foreground">等待生成</p>
+                    <p className="text-sm font-semibold text-foreground" role="status">{running ? steps.find(step => step.status === 'running')?.label ?? '正在准备预览…' : '等待生成'}</p>
                     <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                      在左侧描述你的需求，智能体会拆解出输入项、计算公式与结果图表，并直接在这里渲染成可交互页面。
+                      输入一个想法，或选择示例。应用通过试运行后会显示在这里。
                     </p>
                   </div>
                 )
               ) : tab === 'spec' ? (
                 spec ? (
                   <pre className="scrollbar-slim max-h-[520px] overflow-auto rounded-xl border border-border bg-muted/40 p-4 text-[11px] leading-relaxed text-foreground">
-                    <code>{specText}</code>
+                    <code>{codeText}</code>
+                    {before&&spec.program&&<details className="mt-4"><summary className="cursor-pointer text-primary">对比上一版 · 查看修改前的源码与主题</summary>{JSON.stringify(before.theme)}{'\n'}{before.source}</details>}
                   </pre>
                 ) : (
                   <p className="py-16 text-center text-sm text-muted-foreground">还没有生成规格。</p>
@@ -757,7 +840,7 @@ export default function Workspace() {
                             {formatTime(record.created_at)}
                           </p>
                         </div>
-                        {record.version === (app?.version ?? 0) ? (
+                        {readOnly ? null : record.version === (app?.version ?? 0) ? (
                           <span className="flex items-center gap-1 text-[11px] text-primary">
                             <Check className="h-3 w-3" aria-hidden />
                             当前版本
@@ -778,7 +861,7 @@ export default function Workspace() {
                     ))
                   ) : (
                     <p className="py-16 text-center text-sm text-muted-foreground">
-                      生成应用后，每次迭代都会留下一个版本快照。
+                      {readOnly ? '版本历史仅对应用作者可见。' : '生成应用后，每次迭代都会留下一个版本快照。'}
                     </p>
                   )}
                 </div>
