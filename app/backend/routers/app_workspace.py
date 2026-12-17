@@ -42,7 +42,8 @@ class VersionWrite(BaseModel):
 
 
 class InputStateWrite(BaseModel):
-    values: Dict[str, float] = Field(default_factory=dict)
+    expected_revision: Optional[str] = Field(default=None, max_length=64)
+    values: Dict[str, Any] = Field(default_factory=dict)
     method: Optional[str] = None
 
 
@@ -134,8 +135,7 @@ async def create_app(
         model=data.model,
     )
     db.add(app)
-    await db.commit()
-    await db.refresh(app)
+    await db.flush()
     db.add(
         AppVersions(
             app_id=app.id,
@@ -144,8 +144,11 @@ async def create_app(
             instruction=(data.instruction or "首次生成")[:600],
         )
     )
+    await db.flush()
+    await db.refresh(app)
+    result = _app_payload(app, owner)
     await db.commit()
-    return _app_payload(app, owner)
+    return result
 
 
 @router.get("/apps/{app_id}")
@@ -164,7 +167,17 @@ async def update_app(
     owner: Owner = Depends(resolve_owner),
     db: AsyncSession = Depends(get_db),
 ):
-    app = await _owned_app(db, app_id, owner)
+    query = select(Apps).where(Apps.id == app_id, Apps.owner_key == owner.owner_key).with_for_update()
+    app = (await db.execute(query)).scalar_one_or_none()
+    if app is None:
+        raise HTTPException(404, "应用不存在或不属于你。")
+    revision = None
+    if data.spec is not None or data.version is not None:
+        if not data.spec or data.version != (app.version or 1) + 1:
+            raise HTTPException(409, "版本已变化，请刷新后重试。")
+        revision = AppVersions(app_id=app.id, version=data.version, spec=data.spec,
+                               instruction=data.instruction or "更新应用")
+        db.add(revision)
     if data.title is not None:
         app.title = data.title
     if data.tagline is not None:
@@ -183,9 +196,14 @@ async def update_app(
         app.is_public = data.is_public
     if data.model is not None:
         app.model = data.model
-    await db.commit()
+    await db.flush()
     await db.refresh(app)
-    return _app_payload(app, owner)
+    result = _app_payload(app, owner)
+    if revision is not None:
+        await db.refresh(revision)
+        result["revision"] = _version_payload(revision)
+    await db.commit()
+    return result
 
 
 @router.delete("/apps/{app_id}")
@@ -236,15 +254,13 @@ async def create_version(
     db: AsyncSession = Depends(get_db),
 ):
     app = await _owned_app(db, app_id, owner)
-    item = AppVersions(
-        app_id=app.id,
-        version=data.version if data.version is not None else app.version,
-        spec=data.spec if data.spec is not None else app.spec,
-        instruction=(data.instruction or "")[:600],
-    )
-    db.add(item)
-    await db.commit()
-    await db.refresh(item)
+    # 兼容旧客户端的第二次请求，只确认已提交的历史，禁止独立写入。
+    query = select(AppVersions).where(
+        AppVersions.app_id == app.id, AppVersions.version == (data.version or app.version)
+    ).order_by(AppVersions.id.desc()).limit(1)
+    item = (await db.execute(query)).scalar_one_or_none()
+    if item is None or (data.spec is not None and item.spec != data.spec):
+        raise HTTPException(409, "版本不匹配，请刷新后重试。")
     return _version_payload(item)
 
 
@@ -254,7 +270,7 @@ async def get_input_state(
     owner: Owner = Depends(resolve_owner),
     db: AsyncSession = Depends(get_db),
 ):
-    app = await _owned_app(db, app_id, owner)
+    app = await _readable_app(db, app_id, owner)
     result = await db.execute(
         select(AppInputStates)
         .where(AppInputStates.app_id == app.id, AppInputStates.owner_key == owner.owner_key)
@@ -281,7 +297,9 @@ async def save_input_state(
     owner: Owner = Depends(resolve_owner),
     db: AsyncSession = Depends(get_db),
 ):
-    app = await _owned_app(db, app_id, owner)
+    app = await _readable_app(db, app_id, owner)
+    # 首次保存还没有进度行，先锁定应用，再读取该用户的最新进度。
+    await db.execute(select(Apps.id).where(Apps.id == app.id).with_for_update())
     result = await db.execute(
         select(AppInputStates)
         .where(AppInputStates.app_id == app.id, AppInputStates.owner_key == owner.owner_key)
@@ -289,7 +307,17 @@ async def save_input_state(
         .limit(1)
     )
     item = result.scalar_one_or_none()
-    payload = json.dumps(data.values, ensure_ascii=False)
+    values = data.values
+    revision = None
+    if data.method == 'react' or (item and item.method == 'react'):
+        current = 'empty' if item is None else json.loads(item.input_values or '{}').get('revision', 'legacy')
+        if data.method != 'react' or data.expected_revision != current:
+            raise HTTPException(409, '进度已变化，请重新加载云端进度。')
+        revision = secrets.token_hex(16)
+        values = {**values, 'revision': revision}
+    payload = json.dumps(values, ensure_ascii=False, allow_nan=False)
+    if len(payload.encode()) > 512000:
+        raise HTTPException(413, '应用进度超出 500 KB')
     if item is None:
         item = AppInputStates(app_id=app.id, owner_key=owner.owner_key, input_values=payload, method=data.method)
         db.add(item)
@@ -298,7 +326,7 @@ async def save_input_state(
         item.method = data.method
     await db.commit()
     await db.refresh(item)
-    return {"id": item.id, "method": item.method}
+    return {"id": item.id, "method": item.method, "revision": revision}
 
 
 @router.post("/apps/{app_id}/remix")
@@ -322,8 +350,7 @@ async def remix_app(
         model=source.model,
     )
     db.add(copy)
-    await db.commit()
-    await db.refresh(copy)
+    await db.flush()
     db.add(
         AppVersions(
             app_id=copy.id,
@@ -332,8 +359,11 @@ async def remix_app(
             instruction=f"从广场复制「{source.title or '应用'}」"[:600],
         )
     )
+    await db.flush()
+    await db.refresh(copy)
+    result = _app_payload(copy, owner)
     await db.commit()
-    return _app_payload(copy, owner)
+    return result
 
 
 @router.post("/claim")
