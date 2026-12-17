@@ -1,0 +1,1247 @@
+2026-12-15 00:23:07,276 - main - INFO - === Logging system initialized ===
+2026-12-15 00:23:07,276 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 00:23:07,277 - main - INFO - Log level: DEBUG
+2026-12-15 00:23:07,277 - main - INFO - Log date: 20261215
+2026-12-15 00:23:07,391 - main - INFO - Included router: routers.aihub.router
+2026-12-15 00:23:08,346 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 00:23:08,499 - main - INFO - Included router: routers.apps.router
+2026-12-15 00:23:08,517 - main - INFO - Included router: routers.atoms.router
+2026-12-15 00:23:08,544 - main - INFO - Included router: routers.auth.router
+2026-12-15 00:23:08,550 - main - INFO - Included router: routers.health.router
+2026-12-15 00:23:08,564 - main - INFO - Included router: routers.settings.router
+2026-12-15 00:23:08,590 - main - INFO - Included router: routers.storage.router
+2026-12-15 00:23:08,610 - main - INFO - Included router: routers.user.router
+2026-12-15 00:23:08,614 - main - INFO - === Application startup initiated ===
+2026-12-15 00:23:08,615 - main - INFO - === Application startup completed successfully ===
+2026-12-15 00:23:45,072 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 00:25:01,389 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 00:25:01,390 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 00:25:01,505 - core.database - INFO - Database connection initialized successfully
+2026-12-15 00:25:03,462 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 00:25:03,462 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 00:25:04,673 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-5fa527fa-ac2a-4b34-b83e-4512fa679a32', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个应用生成智能体，负责把用户的一句话需求拆解成一个可立即运行的小工具方案。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "title": "8 个字以内的工具名称",\n  "kind": "loan | savings | generic",\n  "category": "2-4 个字的分类，如 房产金融 / 储蓄理财 / 生活计算",\n  "summary": "一到两句说明这个工具帮用户算什么",\n  "modules": ["需要包含的功能模块，3 到 5 条，每条 6-14 个字"],\n  "notes": ["实现要点，2 到 3 条，每条不超过 20 个字"]\n}\nkind 的选择规则：涉及贷款、房贷、月供、提前还款的用 loan；涉及存款、复利、定投、收益率、养老规划的用 savings；其余计算类需求用 generic。'}, {'role': 'user', 'content': '一个能算房贷月供的计算器，带提前还款对比'}], 'model': 'gpt-5.5', 'max_tokens': 1200, 'stream': False, 'temperature': 0.4}}
+2026-12-15 00:25:04,674 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 00:25:04,675 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:25:04,695 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f809ac778b0>
+2026-12-15 00:25:04,695 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f80933039c0> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 00:25:04,702 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f809b11be50>
+2026-12-15 00:25:04,703 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:25:04,703 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:25:04,703 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:25:04,704 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:25:04,704 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:25:07,077 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:25:07 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'365f972b-7cf4-4d0e-a52f-62950d0102f8'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'553'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'West US 3'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121500250473606721284843993'), (b'x-oneapi-trans-id', b'63831107245704013'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999894'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121500250473606721284843993'), (b'req-cost-time', b'2339'), (b'req-arrive-time', b'1797323104733'), (b'resp-start-time', b'1797323107072'), (b'x-envoy-upstream-service-time', b'2337'), (b'cf-cache-status', b'DYNAMIC'), (b'Content-Encoding', b'gzip'), (b'CF-RAY', b'a6a40e3c6ef7c4e6-LAX')])
+2026-12-15 00:25:07,078 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 00:25:07,079 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:25:07,079 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:25:07,079 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:25:07,080 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:25:07,080 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Tue, 15 Dec 2026 08:25:07 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': '365f972b-7cf4-4d0e-a52f-62950d0102f8', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '553', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'West US 3', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121500250473606721284843993', 'x-oneapi-trans-id': '63831107245704013', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999894', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121500250473606721284843993', 'req-cost-time': '2339', 'req-arrive-time': '1797323104733', 'resp-start-time': '1797323107072', 'x-envoy-upstream-service-time': '2337', 'cf-cache-status': 'DYNAMIC', 'content-encoding': 'gzip', 'cf-ray': 'a6a40e3c6ef7c4e6-LAX'})
+2026-12-15 00:25:07,080 - openai._base_client - DEBUG - request_id: 2026121500250473606721284843993
+2026-12-15 00:25:18,818 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-aa402e02-7420-478a-9cc0-fb81adf8ca57', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个小工具规格生成器。根据用户需求输出一个 JSON 规格，前端会用它渲染出可交互的计算器界面。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "kind": "loan | savings | generic",\n  "title": "工具名称，10 个字以内",\n  "tagline": "一句话价值说明，18 个字以内",\n  "icon": "一个 emoji",\n  "category": "2-4 个字的分类",\n  "currency": "¥",\n  "inputs": [\n    {\n      "id": "snake_case 标识，只能用 a-z0-9_",\n      "label": "输入项名称",\n      "type": "number | slider",\n      "default": 100,\n      "min": 0,\n      "max": 1000000,\n      "step": 1,\n      "unit": "元 或 % 或 年，可省略",\n      "help": "可选的一句话说明"\n    }\n  ],\n  "outputs": [\n    {\n      "id": "snake_case 标识",\n      "label": "结果名称",\n      "expr": "用输入项 id 组成的算术表达式",\n      "format": "currency | number | percent | months",\n      "decimals": 2,\n      "emphasis": true,\n      "hint": "可选的一句话解释"\n    }\n  ],\n  "chart": {\n    "mode": "balance | sweep",\n    "title": "图表标题",\n    "xLabel": "横轴名称",\n    "yLabel": "纵轴名称",\n    "xInput": "mode 为 sweep 时必填，填一个数值输入项的 id",\n    "series": [{"label": "曲线名称", "expr": "表达式"}]\n  },\n  "loan": {\n    "principalInput": "本金输入项 id",\n    "rateInput": "年利率(%)输入项 id",\n    "yearsInput": "年限输入项 id",\n    "prepayAmountInput": "提前还款金额输入项 id",\n    "prepayYearInput": "提前还款发生在第几年的输入项 id",\n    "method": "equal_payment | equal_principal",\n    "allowMethodToggle": true,\n    "compareEarlyRepayment": true\n  },\n  "insights": ["2 到 3 条阅读提示，每条 12-24 个字"],\n  "notes": "一句话说明计算口径"\n}\n\n规则：\n1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。\n2. expr 只能使用四则运算 + - * / %、乘方 ^、括号，以及 min/max/abs/round/floor/ceil/sqrt/pow 函数，变量只能是输入项 id 或系统变量。\n3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。\n4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。\n5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。\n6. 每个输入项必须有合理的 default、min、max、step，且 min < default < max。\n7. 文案用简体中文，要具体，不要出现占位符或 "等等"。'}, {'role': 'user', 'content': '用户需求：一个能算房贷月供的计算器，带提前还款对比'}], 'model': 'gpt-5.5', 'max_tokens': 6000, 'stream': False, 'temperature': 0.2}}
+2026-12-15 00:25:18,819 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 00:25:18,820 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:25:18,833 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f80925f9090>
+2026-12-15 00:25:18,833 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f8092c5e1c0> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 00:25:18,840 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f80927388b0>
+2026-12-15 00:25:18,841 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:25:18,841 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:25:18,841 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:25:18,841 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:25:18,842 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:25:28,912 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:25:28 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'b054b2b9-b9a0-4990-8851-6d1c723b56f0'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin, Accept-Encoding'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'287'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'West US 3'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121500251885609073251197367'), (b'x-oneapi-trans-id', b'63831130935133001'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999475'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121500251885609073251197367'), (b'req-cost-time', b'10054'), (b'req-arrive-time', b'1797323118853'), (b'resp-start-time', b'1797323128908'), (b'x-envoy-upstream-service-time', b'10053'), (b'content-encoding', b'gzip'), (b'cf-cache-status', b'DYNAMIC'), (b'CF-RAY', b'a6a40e94c8025126-LAX')])
+2026-12-15 00:25:28,913 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 00:25:28,914 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:25:28,915 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:25:28,915 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:25:28,915 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:25:28,915 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Tue, 15 Dec 2026 08:25:28 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': 'b054b2b9-b9a0-4990-8851-6d1c723b56f0', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin, Accept-Encoding', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '287', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'West US 3', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121500251885609073251197367', 'x-oneapi-trans-id': '63831130935133001', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999475', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121500251885609073251197367', 'req-cost-time': '10054', 'req-arrive-time': '1797323118853', 'resp-start-time': '1797323128908', 'x-envoy-upstream-service-time': '10053', 'content-encoding': 'gzip', 'cf-cache-status': 'DYNAMIC', 'cf-ray': 'a6a40e94c8025126-LAX'})
+2026-12-15 00:25:28,916 - openai._base_client - DEBUG - request_id: 2026121500251885609073251197367
+2026-12-15 00:25:41,816 - httpcore.connection - DEBUG - close.started
+2026-12-15 00:25:41,816 - httpcore.connection - DEBUG - close.complete
+2026-12-15 00:26:39,614 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 00:27:42,422 - main - INFO - === Logging system initialized ===
+2026-12-15 00:27:42,422 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 00:27:42,423 - main - INFO - Log level: DEBUG
+2026-12-15 00:27:42,423 - main - INFO - Log date: 20261215
+2026-12-15 00:27:42,543 - main - INFO - Included router: routers.aihub.router
+2026-12-15 00:27:43,497 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 00:27:43,529 - main - INFO - Included router: routers.apps.router
+2026-12-15 00:27:43,547 - main - INFO - Included router: routers.atoms.router
+2026-12-15 00:27:43,579 - main - INFO - Included router: routers.auth.router
+2026-12-15 00:27:43,587 - main - INFO - Included router: routers.health.router
+2026-12-15 00:27:43,600 - main - INFO - Included router: routers.settings.router
+2026-12-15 00:27:43,629 - main - INFO - Included router: routers.storage.router
+2026-12-15 00:27:43,690 - main - INFO - Included router: routers.user.router
+2026-12-15 00:27:43,693 - main - INFO - === Application startup initiated ===
+2026-12-15 00:27:43,694 - main - INFO - === Application startup completed successfully ===
+2026-12-15 00:32:08,379 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 00:33:14,717 - main - INFO - === Logging system initialized ===
+2026-12-15 00:33:14,717 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 00:33:14,717 - main - INFO - Log level: DEBUG
+2026-12-15 00:33:14,717 - main - INFO - Log date: 20261215
+2026-12-15 00:33:14,832 - main - INFO - Included router: routers.aihub.router
+2026-12-15 00:33:15,889 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 00:33:15,916 - main - INFO - Included router: routers.apps.router
+2026-12-15 00:33:15,940 - main - INFO - Included router: routers.atoms.router
+2026-12-15 00:33:15,978 - main - INFO - Included router: routers.auth.router
+2026-12-15 00:33:15,980 - main - INFO - Included router: routers.health.router
+2026-12-15 00:33:15,994 - main - INFO - Included router: routers.settings.router
+2026-12-15 00:33:16,021 - main - INFO - Included router: routers.storage.router
+2026-12-15 00:33:16,035 - main - INFO - Included router: routers.user.router
+2026-12-15 00:33:16,038 - main - INFO - === Application startup initiated ===
+2026-12-15 00:33:16,038 - main - INFO - === Application startup completed successfully ===
+2026-12-15 00:36:09,850 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 00:36:09,851 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 00:36:09,976 - core.database - INFO - Database connection initialized successfully
+2026-12-15 00:36:10,222 - routers.auth - INFO - [token/exchange] Received platform token exchange request
+2026-12-15 00:36:10,223 - core.config - DEBUG - Read dynamic attribute oidc_issuer_url from environment variable OIDC_ISSUER_URL
+2026-12-15 00:36:10,223 - routers.auth - DEBUG - [token/exchange] Verifying token with issuer: https://auth.atoms.dev/api/v1/oidc/platform/tokens/verify
+2026-12-15 00:36:10,427 - httpcore.connection - DEBUG - connect_tcp.started host='auth.atoms.dev' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:36:10,429 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 00:36:10,440 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95f0edaf80>
+2026-12-15 00:36:10,440 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f95eed61140> server_hostname='auth.atoms.dev' timeout=5.0
+2026-12-15 00:36:10,453 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95f0edab90>
+2026-12-15 00:36:10,453 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:36:10,454 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:36:10,454 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:36:10,454 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:36:10,454 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:36:10,499 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:36:10 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'CF-Ray', b'a6a41e7d5c3822b3-LAX'), (b'CF-Cache-Status', b'DYNAMIC'), (b'Server', b'cloudflare'), (b'req-arrive-time', b'1797323770485'), (b'req-cost-time', b'5'), (b'resp-start-time', b'1797323770491'), (b'x-envoy-upstream-service-time', b'4'), (b'x-mgx-request-id', b'94c6d393-3999-432c-a9ff-5e5bd709cf09'), (b'x-request-id', b'94c6d393-3999-432c-a9ff-5e5bd709cf09'), (b'x-response-time', b'0.001s'), (b'Content-Encoding', b'gzip')])
+2026-12-15 00:36:10,500 - httpx - INFO - HTTP Request: POST https://auth.atoms.dev/api/v1/oidc/platform/tokens/verify "HTTP/1.1 200 OK"
+2026-12-15 00:36:10,501 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:36:10,501 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:36:10,502 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:36:10,502 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:36:10,503 - httpcore.connection - DEBUG - close.started
+2026-12-15 00:36:10,503 - httpcore.connection - DEBUG - close.complete
+2026-12-15 00:36:10,503 - routers.auth - DEBUG - [token/exchange] Issuer response status: 200
+2026-12-15 00:36:10,503 - routers.auth - DEBUG - [token/exchange] Issuer response body: {'success': True, 'data': {'email': '15218887986@163.com', 'exp': 1799892880, 'iat': 1797300880, 'pv': 0, 'user_id': 1692302}, 'message': 'Platform token verified', 'code': 0, 'timestamp': '2026-12-15T16:36:10.491450'}
+2026-12-15 00:36:10,503 - routers.auth - INFO - [token/exchange] Token verified, platform_user_id=1692302, email=15218887986@163.com
+2026-12-15 00:36:10,503 - core.config - DEBUG - Read dynamic attribute admin_user_id from environment variable ADMIN_USER_ID
+2026-12-15 00:36:10,504 - routers.auth - INFO - [token/exchange] User verified: platform_user_id=1692302, role=admin
+2026-12-15 00:36:10,504 - services.auth - DEBUG - [DB_OP] Starting get_or_create_user - platform_sub: 1692302
+2026-12-15 00:36:10,803 - routers.auth - INFO - [token/exchange] Received platform token exchange request
+2026-12-15 00:36:10,803 - routers.auth - DEBUG - [token/exchange] Verifying token with issuer: https://auth.atoms.dev/api/v1/oidc/platform/tokens/verify
+2026-12-15 00:36:10,825 - httpcore.connection - DEBUG - connect_tcp.started host='auth.atoms.dev' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:36:10,839 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95eeca16c0>
+2026-12-15 00:36:10,839 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f95ee9031c0> server_hostname='auth.atoms.dev' timeout=5.0
+2026-12-15 00:36:10,850 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95eecd9180>
+2026-12-15 00:36:10,851 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:36:10,851 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:36:10,851 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:36:10,852 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:36:10,852 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:36:10,893 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:36:10 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'CF-Ray', b'a6a41e7fda192ab3-LAX'), (b'CF-Cache-Status', b'DYNAMIC'), (b'Server', b'cloudflare'), (b'req-arrive-time', b'1797323770880'), (b'req-cost-time', b'8'), (b'resp-start-time', b'1797323770888'), (b'x-envoy-upstream-service-time', b'7'), (b'x-mgx-request-id', b'998aebf6-022d-467a-8fb4-c22df65b5c01'), (b'x-request-id', b'998aebf6-022d-467a-8fb4-c22df65b5c01'), (b'x-response-time', b'0.002s'), (b'Content-Encoding', b'gzip')])
+2026-12-15 00:36:10,894 - httpx - INFO - HTTP Request: POST https://auth.atoms.dev/api/v1/oidc/platform/tokens/verify "HTTP/1.1 200 OK"
+2026-12-15 00:36:10,894 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:36:10,894 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:36:10,895 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:36:10,895 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:36:10,895 - httpcore.connection - DEBUG - close.started
+2026-12-15 00:36:10,896 - httpcore.connection - DEBUG - close.complete
+2026-12-15 00:36:10,896 - routers.auth - DEBUG - [token/exchange] Issuer response status: 200
+2026-12-15 00:36:10,896 - routers.auth - DEBUG - [token/exchange] Issuer response body: {'success': True, 'data': {'email': '15218887986@163.com', 'exp': 1799892880, 'iat': 1797300880, 'pv': 0, 'user_id': 1692302}, 'message': 'Platform token verified', 'code': 0, 'timestamp': '2026-12-15T16:36:10.887895'}
+2026-12-15 00:36:10,896 - routers.auth - INFO - [token/exchange] Token verified, platform_user_id=1692302, email=15218887986@163.com
+2026-12-15 00:36:10,896 - routers.auth - INFO - [token/exchange] User verified: platform_user_id=1692302, role=admin
+2026-12-15 00:36:10,896 - services.auth - DEBUG - [DB_OP] Starting get_or_create_user - platform_sub: 1692302
+2026-12-15 00:36:12,265 - services.auth - DEBUG - [DB_OP] User lookup completed in 1.3690s - found: False
+2026-12-15 00:36:12,347 - services.auth - DEBUG - [DB_OP] User lookup completed in 1.8432s - found: False
+2026-12-15 00:36:12,471 - services.auth - DEBUG - [DB_OP] Starting user commit/refresh
+2026-12-15 00:36:12,901 - services.auth - DEBUG - [DB_OP] User commit/refresh completed in 0.4301s
+2026-12-15 00:36:12,901 - routers.auth - DEBUG - [token/exchange] User object for token issuance: id=1692302, email=15218887986@163.com, role=admin
+2026-12-15 00:36:12,902 - core.config - DEBUG - Read dynamic attribute jwt_expire_minutes from environment variable JWT_EXPIRE_MINUTES
+2026-12-15 00:36:12,902 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 00:36:12,993 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 00:36:12,998 - routers.auth - INFO - [token/exchange] Token issued successfully for user_id=1692302, expires_at=2027-01-14 08:36:12.902237+00:00
+2026-12-15 00:36:13,061 - services.auth - DEBUG - [DB_OP] Starting user commit/refresh
+2026-12-15 00:36:13,559 - services.auth - DEBUG - [DB_OP] User commit/refresh completed in 0.4977s
+2026-12-15 00:36:13,559 - routers.auth - DEBUG - [token/exchange] User object for token issuance: id=1692302, email=15218887986@163.com, role=admin
+2026-12-15 00:36:13,560 - routers.auth - INFO - [token/exchange] Token issued successfully for user_id=1692302, expires_at=2027-01-14 08:36:13.559780+00:00
+2026-12-15 00:37:42,453 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 00:37:42,453 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 00:37:43,248 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-b3715789-3728-4fc9-8b3e-e98902de0df5', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个应用生成智能体，负责把用户的一句话需求拆解成一个可立即运行的小工具方案。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "title": "8 个字以内的工具名称",\n  "kind": "loan | savings | generic",\n  "category": "2-4 个字的分类，如 房产金融 / 储蓄理财 / 生活计算",\n  "summary": "一到两句说明这个工具帮用户算什么",\n  "modules": ["需要包含的功能模块，3 到 5 条，每条 6-14 个字"],\n  "notes": ["实现要点，2 到 3 条，每条不超过 20 个字"]\n}\nkind 的选择规则：涉及贷款、房贷、月供、提前还款的用 loan；涉及存款、复利、定投、收益率、养老规划的用 savings；其余计算类需求用 generic。'}, {'role': 'user', 'content': '一个能算房贷月供的计算器，带提前还款对比'}], 'model': 'gpt-5.5', 'max_tokens': 1200, 'stream': False, 'temperature': 0.4}}
+2026-12-15 00:37:43,250 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 00:37:43,251 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:37:43,265 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95eeca3d90>
+2026-12-15 00:37:43,265 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f95ec337040> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 00:37:43,272 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95ee9a8910>
+2026-12-15 00:37:43,273 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:37:43,273 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:37:43,273 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:37:43,274 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:37:43,274 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:37:46,176 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:37:46 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'e692adaa-70e9-4da5-ac21-bc5691d6405b'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'529'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'West US 3'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121500374329037503392659704'), (b'x-oneapi-trans-id', b'63832379898200904'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999894'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121500374329037503392659704'), (b'req-cost-time', b'2884'), (b'req-arrive-time', b'1797323863287'), (b'resp-start-time', b'1797323866172'), (b'x-envoy-upstream-service-time', b'2883'), (b'cf-cache-status', b'DYNAMIC'), (b'Content-Encoding', b'gzip'), (b'CF-RAY', b'a6a420c17bccb08c-LAX')])
+2026-12-15 00:37:46,177 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 00:37:46,178 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:37:46,178 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:37:46,178 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:37:46,179 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:37:46,179 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Tue, 15 Dec 2026 08:37:46 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': 'e692adaa-70e9-4da5-ac21-bc5691d6405b', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '529', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'West US 3', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121500374329037503392659704', 'x-oneapi-trans-id': '63832379898200904', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999894', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121500374329037503392659704', 'req-cost-time': '2884', 'req-arrive-time': '1797323863287', 'resp-start-time': '1797323866172', 'x-envoy-upstream-service-time': '2883', 'cf-cache-status': 'DYNAMIC', 'content-encoding': 'gzip', 'cf-ray': 'a6a420c17bccb08c-LAX'})
+2026-12-15 00:37:46,179 - openai._base_client - DEBUG - request_id: 2026121500374329037503392659704
+2026-12-15 00:37:46,467 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-802aab8b-a442-400a-b4ab-d761daf7b5f3', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个小工具规格生成器。根据用户需求输出一个 JSON 规格，前端会用它渲染出可交互的计算器界面。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "kind": "loan | savings | generic",\n  "title": "工具名称，10 个字以内",\n  "tagline": "一句话价值说明，18 个字以内",\n  "icon": "一个 emoji",\n  "category": "2-4 个字的分类",\n  "currency": "¥",\n  "inputs": [\n    {\n      "id": "snake_case 标识，只能用 a-z0-9_",\n      "label": "输入项名称",\n      "type": "number | slider",\n      "default": 100,\n      "min": 0,\n      "max": 1000000,\n      "step": 1,\n      "unit": "元 或 % 或 年，可省略",\n      "help": "可选的一句话说明"\n    }\n  ],\n  "outputs": [\n    {\n      "id": "snake_case 标识",\n      "label": "结果名称",\n      "expr": "用输入项 id 组成的算术表达式",\n      "format": "currency | number | percent | months",\n      "decimals": 2,\n      "emphasis": true,\n      "hint": "可选的一句话解释"\n    }\n  ],\n  "chart": {\n    "mode": "balance | sweep",\n    "title": "图表标题",\n    "xLabel": "横轴名称",\n    "yLabel": "纵轴名称",\n    "xInput": "mode 为 sweep 时必填，填一个数值输入项的 id",\n    "series": [{"label": "曲线名称", "expr": "表达式"}]\n  },\n  "loan": {\n    "principalInput": "本金输入项 id",\n    "rateInput": "年利率(%)输入项 id",\n    "yearsInput": "年限输入项 id",\n    "prepayAmountInput": "提前还款金额输入项 id",\n    "prepayYearInput": "提前还款发生在第几年的输入项 id",\n    "method": "equal_payment | equal_principal",\n    "allowMethodToggle": true,\n    "compareEarlyRepayment": true\n  },\n  "insights": ["2 到 3 条阅读提示，每条 12-24 个字"],\n  "notes": "一句话说明计算口径"\n}\n\n规则：\n1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。\n2. expr 只能使用四则运算 + - * / %、乘方 ^、括号，以及 min/max/abs/round/floor/ceil/sqrt/pow 函数，变量只能是输入项 id 或系统变量。\n3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。\n4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。\n5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。\n6. 每个输入项必须有合理的 default、min、max、step，且 min < default < max。\n7. 文案用简体中文，要具体，不要出现占位符或 "等等"。'}, {'role': 'user', 'content': '用户需求：一个能算房贷月供的计算器，带提前还款对比\n已确认的方案：{"title": "房贷月供算", "kind": "loan", "category": "房产金融", "summary": "计算等额本息或等额本金房贷月供，并对比提前还款前后的利息、月供和还款周期变化。", "modules": ["贷款信息录入", "还款方式切换", "月供明细计算", "提前还款对比", "利息节省统计"], "notes": ["支持商贷公积金", "展示前后差额", "可生成还款表"]}'}], 'model': 'gpt-5.5', 'max_tokens': 6000, 'stream': False, 'temperature': 0.2}}
+2026-12-15 00:37:46,469 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 00:37:46,470 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 00:37:46,484 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95f0103e80>
+2026-12-15 00:37:46,484 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f95d74b5fc0> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 00:37:46,493 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f95f01028c0>
+2026-12-15 00:37:46,493 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 00:37:46,494 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 00:37:46,494 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 00:37:46,494 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 00:37:46,494 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 00:37:55,522 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Tue, 15 Dec 2026 08:37:55 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'6af08a07-1b9a-43d3-b74b-2f562128423b'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin, Accept-Encoding'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'769'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'Central US'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121500374651415014875938052'), (b'x-oneapi-trans-id', b'63832385300464458'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999420'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121500374651415014875938052'), (b'req-cost-time', b'9006'), (b'req-arrive-time', b'1797323866511'), (b'resp-start-time', b'1797323875518'), (b'x-envoy-upstream-service-time', b'9005'), (b'content-encoding', b'gzip'), (b'cf-cache-status', b'DYNAMIC'), (b'CF-RAY', b'a6a420d599cbc28f-LAX')])
+2026-12-15 00:37:55,523 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 00:37:55,524 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 00:37:55,525 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 00:37:55,525 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 00:37:55,525 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 00:37:55,526 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Tue, 15 Dec 2026 08:37:55 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': '6af08a07-1b9a-43d3-b74b-2f562128423b', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin, Accept-Encoding', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '769', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'Central US', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121500374651415014875938052', 'x-oneapi-trans-id': '63832385300464458', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999420', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121500374651415014875938052', 'req-cost-time': '9006', 'req-arrive-time': '1797323866511', 'resp-start-time': '1797323875518', 'x-envoy-upstream-service-time': '9005', 'content-encoding': 'gzip', 'cf-cache-status': 'DYNAMIC', 'cf-ray': 'a6a420d599cbc28f-LAX'})
+2026-12-15 00:37:55,526 - openai._base_client - DEBUG - request_id: 2026121500374651415014875938052
+2026-12-15 00:37:56,028 - httpcore.connection - DEBUG - close.started
+2026-12-15 00:37:56,029 - httpcore.connection - DEBUG - close.complete
+2026-12-15 01:05:01,389 - main - INFO - === Logging system initialized ===
+2026-12-15 01:05:01,389 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 01:05:01,390 - main - INFO - Log level: DEBUG
+2026-12-15 01:05:01,390 - main - INFO - Log date: 20261215
+2026-12-15 01:05:01,501 - main - INFO - Included router: routers.aihub.router
+2026-12-15 01:05:02,439 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 01:05:02,502 - main - INFO - Included router: routers.apps.router
+2026-12-15 01:05:02,520 - main - INFO - Included router: routers.atoms.router
+2026-12-15 01:05:02,549 - main - INFO - Included router: routers.auth.router
+2026-12-15 01:05:02,576 - main - INFO - Included router: routers.health.router
+2026-12-15 01:05:02,587 - main - INFO - Included router: routers.settings.router
+2026-12-15 01:05:02,617 - main - INFO - Included router: routers.storage.router
+2026-12-15 01:05:02,633 - main - INFO - Included router: routers.user.router
+2026-12-15 01:05:02,637 - main - INFO - === Application startup initiated ===
+2026-12-15 01:05:02,637 - main - INFO - === Application startup completed successfully ===
+2026-12-15 01:05:07,961 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 01:05:08,051 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 01:05:08,059 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 01:05:08,060 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 01:05:08,173 - core.database - INFO - Database connection initialized successfully
+2026-12-15 01:08:13,891 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 01:09:16,255 - main - INFO - === Logging system initialized ===
+2026-12-15 01:09:16,255 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 01:09:16,255 - main - INFO - Log level: DEBUG
+2026-12-15 01:09:16,255 - main - INFO - Log date: 20261215
+2026-12-15 01:09:16,393 - main - INFO - Included router: routers.aihub.router
+2026-12-15 01:09:17,340 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 01:09:17,381 - main - INFO - Included router: routers.apps.router
+2026-12-15 01:09:17,400 - main - INFO - Included router: routers.atoms.router
+2026-12-15 01:09:17,428 - main - INFO - Included router: routers.auth.router
+2026-12-15 01:09:17,433 - main - INFO - Included router: routers.health.router
+2026-12-15 01:09:17,443 - main - INFO - Included router: routers.settings.router
+2026-12-15 01:09:17,496 - main - INFO - Included router: routers.storage.router
+2026-12-15 01:09:17,509 - main - INFO - Included router: routers.user.router
+2026-12-15 01:09:17,514 - main - INFO - === Application startup initiated ===
+2026-12-15 01:09:17,514 - main - INFO - === Application startup completed successfully ===
+2026-12-15 18:31:46,378 - main - INFO - === Logging system initialized ===
+2026-12-15 18:31:46,379 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 18:31:46,379 - main - INFO - Log level: DEBUG
+2026-12-15 18:31:46,379 - main - INFO - Log date: 20261215
+2026-12-15 18:31:46,593 - main - INFO - Included router: routers.aihub.router
+2026-12-15 18:31:47,552 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 18:31:47,616 - main - INFO - Included router: routers.apps.router
+2026-12-15 18:31:47,721 - main - INFO - Included router: routers.atoms.router
+2026-12-15 18:31:47,831 - main - INFO - Included router: routers.auth.router
+2026-12-15 18:31:47,855 - main - INFO - Included router: routers.health.router
+2026-12-15 18:31:47,885 - main - INFO - Included router: routers.settings.router
+2026-12-15 18:31:47,952 - main - INFO - Included router: routers.storage.router
+2026-12-15 18:31:47,995 - main - INFO - Included router: routers.user.router
+2026-12-15 18:31:47,999 - main - INFO - === Application startup initiated ===
+2026-12-15 18:31:47,999 - main - INFO - === Application startup completed successfully ===
+2026-12-15 18:31:57,011 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 18:31:57,098 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 19:14:00,958 - main - INFO - === Logging system initialized ===
+2026-12-15 19:14:00,959 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 19:14:00,959 - main - INFO - Log level: DEBUG
+2026-12-15 19:14:00,959 - main - INFO - Log date: 20261215
+2026-12-15 19:14:01,227 - main - INFO - Included router: routers.aihub.router
+2026-12-15 19:14:02,124 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 19:14:02,218 - main - INFO - Included router: routers.apps.router
+2026-12-15 19:14:02,295 - main - INFO - Included router: routers.atoms.router
+2026-12-15 19:14:02,440 - main - INFO - Included router: routers.auth.router
+2026-12-15 19:14:02,461 - main - INFO - Included router: routers.health.router
+2026-12-15 19:14:02,495 - main - INFO - Included router: routers.settings.router
+2026-12-15 19:14:02,553 - main - INFO - Included router: routers.storage.router
+2026-12-15 19:14:02,651 - main - INFO - Included router: routers.user.router
+2026-12-15 19:14:02,655 - main - INFO - === Application startup initiated ===
+2026-12-15 19:14:02,656 - main - INFO - === Application startup completed successfully ===
+2026-12-15 19:14:18,641 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 19:14:18,723 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 19:27:40,944 - main - INFO - === Logging system initialized ===
+2026-12-15 19:27:40,944 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 19:27:40,944 - main - INFO - Log level: DEBUG
+2026-12-15 19:27:40,944 - main - INFO - Log date: 20261215
+2026-12-15 19:27:41,057 - main - INFO - Included router: routers.aihub.router
+2026-12-15 19:27:41,759 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 19:27:41,808 - main - INFO - Included router: routers.apps.router
+2026-12-15 19:27:41,819 - main - INFO - Included router: routers.atoms.router
+2026-12-15 19:27:41,841 - main - INFO - Included router: routers.auth.router
+2026-12-15 19:27:41,843 - main - INFO - Included router: routers.health.router
+2026-12-15 19:27:41,852 - main - INFO - Included router: routers.settings.router
+2026-12-15 19:27:41,903 - main - INFO - Included router: routers.storage.router
+2026-12-15 19:27:41,915 - main - INFO - Included router: routers.user.router
+2026-12-15 19:27:41,918 - main - INFO - === Application startup initiated ===
+2026-12-15 19:27:41,918 - main - INFO - === Application startup completed successfully ===
+2026-12-15 19:27:46,441 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 19:27:46,532 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 19:44:16,858 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 19:45:08,544 - main - INFO - === Logging system initialized ===
+2026-12-15 19:45:08,544 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 19:45:08,544 - main - INFO - Log level: DEBUG
+2026-12-15 19:45:08,544 - main - INFO - Log date: 20261215
+2026-12-15 19:45:08,682 - main - INFO - Included router: routers.aihub.router
+2026-12-15 19:45:09,548 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 19:45:09,571 - main - INFO - Included router: routers.apps.router
+2026-12-15 19:45:09,602 - main - INFO - Included router: routers.atoms.router
+2026-12-15 19:45:09,623 - main - INFO - Included router: routers.auth.router
+2026-12-15 19:45:09,625 - main - INFO - Included router: routers.health.router
+2026-12-15 19:45:09,634 - main - INFO - Included router: routers.settings.router
+2026-12-15 19:45:09,652 - main - INFO - Included router: routers.storage.router
+2026-12-15 19:45:09,665 - main - INFO - Included router: routers.user.router
+2026-12-15 19:45:09,667 - main - INFO - === Application startup initiated ===
+2026-12-15 19:45:09,668 - main - INFO - === Application startup completed successfully ===
+2026-12-15 19:45:17,202 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 19:45:17,711 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 19:56:54,744 - main - INFO - === Logging system initialized ===
+2026-12-15 19:56:54,744 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 19:56:54,744 - main - INFO - Log level: DEBUG
+2026-12-15 19:56:54,744 - main - INFO - Log date: 20261215
+2026-12-15 19:56:54,861 - main - INFO - Included router: routers.aihub.router
+2026-12-15 19:56:55,757 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 19:56:55,801 - main - INFO - Included router: routers.apps.router
+2026-12-15 19:56:55,820 - main - INFO - Included router: routers.atoms.router
+2026-12-15 19:56:55,851 - main - INFO - Included router: routers.auth.router
+2026-12-15 19:56:55,854 - main - INFO - Included router: routers.health.router
+2026-12-15 19:56:55,902 - main - INFO - Included router: routers.settings.router
+2026-12-15 19:56:55,928 - main - INFO - Included router: routers.storage.router
+2026-12-15 19:56:55,945 - main - INFO - Included router: routers.user.router
+2026-12-15 19:56:55,948 - main - INFO - === Application startup initiated ===
+2026-12-15 19:56:55,949 - main - INFO - === Application startup completed successfully ===
+2026-12-15 19:57:14,383 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 19:57:14,479 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 19:57:38,308 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 19:58:24,747 - main - INFO - === Logging system initialized ===
+2026-12-15 19:58:24,747 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 19:58:24,747 - main - INFO - Log level: DEBUG
+2026-12-15 19:58:24,747 - main - INFO - Log date: 20261215
+2026-12-15 19:58:24,845 - main - INFO - Included router: routers.aihub.router
+2026-12-15 19:58:25,853 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 19:58:25,907 - main - INFO - Included router: routers.apps.router
+2026-12-15 19:58:25,918 - main - INFO - Included router: routers.atoms.router
+2026-12-15 19:58:25,940 - main - INFO - Included router: routers.auth.router
+2026-12-15 19:58:25,942 - main - INFO - Included router: routers.health.router
+2026-12-15 19:58:25,952 - main - INFO - Included router: routers.settings.router
+2026-12-15 19:58:25,972 - main - INFO - Included router: routers.storage.router
+2026-12-15 19:58:25,984 - main - INFO - Included router: routers.user.router
+2026-12-15 19:58:25,986 - main - INFO - === Application startup initiated ===
+2026-12-15 19:58:25,986 - main - INFO - === Application startup completed successfully ===
+2026-12-15 19:58:32,781 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 19:58:33,039 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 20:41:46,225 - main - INFO - === Logging system initialized ===
+2026-12-15 20:41:46,225 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 20:41:46,226 - main - INFO - Log level: DEBUG
+2026-12-15 20:41:46,226 - main - INFO - Log date: 20261215
+2026-12-15 20:41:46,369 - main - INFO - Included router: routers.aihub.router
+2026-12-15 20:41:47,357 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 20:41:47,385 - main - INFO - Included router: routers.apps.router
+2026-12-15 20:41:47,401 - main - INFO - Included router: routers.atoms.router
+2026-12-15 20:41:47,431 - main - INFO - Included router: routers.auth.router
+2026-12-15 20:41:47,436 - main - INFO - Included router: routers.health.router
+2026-12-15 20:41:47,448 - main - INFO - Included router: routers.settings.router
+2026-12-15 20:41:47,476 - main - INFO - Included router: routers.storage.router
+2026-12-15 20:41:47,492 - main - INFO - Included router: routers.user.router
+2026-12-15 20:41:47,495 - main - INFO - === Application startup initiated ===
+2026-12-15 20:41:47,495 - main - INFO - === Application startup completed successfully ===
+2026-12-15 20:41:52,614 - main - INFO - === Logging system initialized ===
+2026-12-15 20:41:52,614 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 20:41:52,614 - main - INFO - Log level: DEBUG
+2026-12-15 20:41:52,614 - main - INFO - Log date: 20261215
+2026-12-15 20:41:52,717 - main - INFO - Included router: routers.aihub.router
+2026-12-15 20:41:53,534 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 20:41:53,559 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 20:41:53,583 - main - INFO - Included router: routers.apps.router
+2026-12-15 20:41:53,595 - main - INFO - Included router: routers.atoms.router
+2026-12-15 20:41:53,619 - main - INFO - Included router: routers.auth.router
+2026-12-15 20:41:53,622 - main - INFO - Included router: routers.health.router
+2026-12-15 20:41:53,631 - main - INFO - Included router: routers.settings.router
+2026-12-15 20:41:53,651 - main - INFO - Included router: routers.storage.router
+2026-12-15 20:41:53,664 - main - INFO - Included router: routers.user.router
+2026-12-15 20:41:53,668 - main - INFO - === Application startup initiated ===
+2026-12-15 20:41:53,668 - main - INFO - === Application startup completed successfully ===
+2026-12-15 20:42:02,325 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 20:42:02,423 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 20:43:18,540 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 20:43:18,541 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 20:43:18,661 - core.database - INFO - Database connection initialized successfully
+2026-12-15 20:43:59,551 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 20:45:04,851 - main - INFO - === Logging system initialized ===
+2026-12-15 20:45:04,851 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 20:45:04,852 - main - INFO - Log level: DEBUG
+2026-12-15 20:45:04,852 - main - INFO - Log date: 20261215
+2026-12-15 20:45:04,968 - main - INFO - Included router: routers.aihub.router
+2026-12-15 20:45:05,835 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 20:45:05,856 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 20:45:05,878 - main - INFO - Included router: routers.apps.router
+2026-12-15 20:45:05,891 - main - INFO - Included router: routers.atoms.router
+2026-12-15 20:45:05,958 - main - INFO - Included router: routers.auth.router
+2026-12-15 20:45:05,964 - main - INFO - Included router: routers.health.router
+2026-12-15 20:45:05,978 - main - INFO - Included router: routers.settings.router
+2026-12-15 20:45:06,004 - main - INFO - Included router: routers.storage.router
+2026-12-15 20:45:06,024 - main - INFO - Included router: routers.user.router
+2026-12-15 20:45:06,027 - main - INFO - === Application startup initiated ===
+2026-12-15 20:45:06,027 - main - INFO - === Application startup completed successfully ===
+2026-12-15 20:45:18,978 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 20:45:19,063 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 20:49:42,686 - main - INFO - === Logging system initialized ===
+2026-12-15 20:49:42,686 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 20:49:42,687 - main - INFO - Log level: DEBUG
+2026-12-15 20:49:42,687 - main - INFO - Log date: 20261215
+2026-12-15 20:49:42,803 - main - INFO - Included router: routers.aihub.router
+2026-12-15 20:49:43,699 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 20:49:43,718 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 20:49:43,753 - main - INFO - Included router: routers.apps.router
+2026-12-15 20:49:43,772 - main - INFO - Included router: routers.atoms.router
+2026-12-15 20:49:43,801 - main - INFO - Included router: routers.auth.router
+2026-12-15 20:49:43,806 - main - INFO - Included router: routers.health.router
+2026-12-15 20:49:43,817 - main - INFO - Included router: routers.settings.router
+2026-12-15 20:49:43,837 - main - INFO - Included router: routers.storage.router
+2026-12-15 20:49:43,864 - main - INFO - Included router: routers.user.router
+2026-12-15 20:49:43,867 - main - INFO - === Application startup initiated ===
+2026-12-15 20:49:43,867 - main - INFO - === Application startup completed successfully ===
+2026-12-15 20:49:47,839 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 20:49:47,928 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:15:47,295 - main - INFO - === Logging system initialized ===
+2026-12-15 21:15:47,295 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:15:47,295 - main - INFO - Log level: DEBUG
+2026-12-15 21:15:47,295 - main - INFO - Log date: 20261215
+2026-12-15 21:15:47,410 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:15:48,174 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:15:48,197 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:15:48,227 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:15:48,254 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:15:48,284 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:15:48,288 - main - INFO - Included router: routers.health.router
+2026-12-15 21:15:48,303 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:15:48,336 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:15:48,357 - main - INFO - Included router: routers.user.router
+2026-12-15 21:15:48,361 - main - INFO - === Application startup initiated ===
+2026-12-15 21:15:48,361 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:15:49,513 - main - INFO - === Logging system initialized ===
+2026-12-15 21:15:49,513 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:15:49,514 - main - INFO - Log level: DEBUG
+2026-12-15 21:15:49,514 - main - INFO - Log date: 20261215
+2026-12-15 21:15:49,611 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:15:50,279 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:15:50,300 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:15:50,330 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:15:50,351 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:15:50,376 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:15:50,379 - main - INFO - Included router: routers.health.router
+2026-12-15 21:15:50,390 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:15:50,415 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:15:50,428 - main - INFO - Included router: routers.user.router
+2026-12-15 21:15:50,431 - main - INFO - === Application startup initiated ===
+2026-12-15 21:15:50,432 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:15:51,549 - main - INFO - === Logging system initialized ===
+2026-12-15 21:15:51,549 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:15:51,550 - main - INFO - Log level: DEBUG
+2026-12-15 21:15:51,551 - main - INFO - Log date: 20261215
+2026-12-15 21:15:51,654 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:15:52,289 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:15:52,307 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:15:52,328 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:15:52,344 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:15:52,372 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:15:52,375 - main - INFO - Included router: routers.health.router
+2026-12-15 21:15:52,385 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:15:52,404 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:15:52,417 - main - INFO - Included router: routers.user.router
+2026-12-15 21:15:52,419 - main - INFO - === Application startup initiated ===
+2026-12-15 21:15:52,420 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:15:55,859 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:15:55,946 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:17:38,861 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 21:18:42,665 - main - INFO - === Logging system initialized ===
+2026-12-15 21:18:42,666 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:18:42,666 - main - INFO - Log level: DEBUG
+2026-12-15 21:18:42,666 - main - INFO - Log date: 20261215
+2026-12-15 21:18:42,773 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:18:43,717 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:18:43,770 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:18:43,800 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:18:43,817 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:18:43,840 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:18:43,842 - main - INFO - Included router: routers.health.router
+2026-12-15 21:18:43,852 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:18:43,871 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:18:43,884 - main - INFO - Included router: routers.user.router
+2026-12-15 21:18:43,887 - main - INFO - === Application startup initiated ===
+2026-12-15 21:18:43,887 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:18:51,256 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:18:51,958 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:30:41,408 - main - INFO - === Logging system initialized ===
+2026-12-15 21:30:41,408 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:30:41,408 - main - INFO - Log level: DEBUG
+2026-12-15 21:30:41,409 - main - INFO - Log date: 20261215
+2026-12-15 21:30:41,561 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:30:42,659 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:30:42,685 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:30:42,716 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:30:42,730 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:30:42,764 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:30:42,768 - main - INFO - Included router: routers.health.router
+2026-12-15 21:30:42,784 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:30:42,817 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:30:42,832 - main - INFO - Included router: routers.user.router
+2026-12-15 21:30:42,835 - main - INFO - === Application startup initiated ===
+2026-12-15 21:30:42,836 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:30:46,467 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:30:46,559 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:32:19,814 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 21:33:22,631 - main - INFO - === Logging system initialized ===
+2026-12-15 21:33:22,631 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:33:22,631 - main - INFO - Log level: DEBUG
+2026-12-15 21:33:22,631 - main - INFO - Log date: 20261215
+2026-12-15 21:33:22,784 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:33:23,606 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:33:23,669 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:33:23,694 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:33:23,708 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:33:23,763 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:33:23,767 - main - INFO - Included router: routers.health.router
+2026-12-15 21:33:23,778 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:33:23,803 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:33:23,821 - main - INFO - Included router: routers.user.router
+2026-12-15 21:33:23,823 - main - INFO - === Application startup initiated ===
+2026-12-15 21:33:23,824 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:33:30,506 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:33:30,703 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:38:36,127 - main - INFO - === Logging system initialized ===
+2026-12-15 21:38:36,127 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:38:36,128 - main - INFO - Log level: DEBUG
+2026-12-15 21:38:36,128 - main - INFO - Log date: 20261215
+2026-12-15 21:38:36,250 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:38:37,180 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:38:37,203 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:38:37,227 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:38:37,253 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:38:37,276 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:38:37,279 - main - INFO - Included router: routers.health.router
+2026-12-15 21:38:37,290 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:38:37,312 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:38:37,324 - main - INFO - Included router: routers.user.router
+2026-12-15 21:38:37,327 - main - INFO - === Application startup initiated ===
+2026-12-15 21:38:37,327 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:38:45,384 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:38:45,526 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:39:42,505 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 21:39:42,505 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 21:39:43,694 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-66987628-2cb0-4d87-b8bc-2ad5997664b1', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个小工具规格生成器。根据用户需求输出一个 JSON 规格，前端会用它渲染出可交互的计算器界面。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "kind": "loan | savings | generic",\n  "title": "工具名称，10 个字以内",\n  "tagline": "一句话价值说明，18 个字以内",\n  "icon": "一个 emoji",\n  "category": "2-4 个字的分类",\n  "currency": "¥",\n  "inputs": [\n    {\n      "id": "snake_case 标识，只能用 a-z0-9_",\n      "label": "输入项名称",\n      "type": "number | slider",\n      "default": 100,\n      "min": 0,\n      "max": 1000000,\n      "step": 1,\n      "unit": "元 或 % 或 年，可省略",\n      "help": "可选的一句话说明"\n    }\n  ],\n  "outputs": [\n    {\n      "id": "snake_case 标识",\n      "label": "结果名称",\n      "expr": "用输入项 id 组成的算术表达式",\n      "format": "currency | number | percent | months",\n      "decimals": 2,\n      "emphasis": true,\n      "hint": "可选的一句话解释"\n    }\n  ],\n  "chart": {\n    "mode": "balance | sweep",\n    "title": "图表标题",\n    "xLabel": "横轴名称",\n    "yLabel": "纵轴名称",\n    "xInput": "mode 为 sweep 时必填，填一个数值输入项的 id",\n    "series": [{"label": "曲线名称", "expr": "表达式"}]\n  },\n  "loan": {\n    "principalInput": "本金输入项 id",\n    "rateInput": "年利率(%)输入项 id",\n    "yearsInput": "年限输入项 id",\n    "prepayAmountInput": "提前还款金额输入项 id",\n    "prepayYearInput": "提前还款发生在第几年的输入项 id",\n    "method": "equal_payment | equal_principal",\n    "allowMethodToggle": true,\n    "compareEarlyRepayment": true\n  },\n  "insights": ["2 到 3 条阅读提示，每条 12-24 个字"],\n  "notes": "一句话说明计算口径"\n}\n\n规则：\n1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。\n2. 你只负责写公式，绝不自己计算：expr 里不能出现你算好的结果数字，只能出现输入项 id、系统变量和公式本身需要的常数（如 100、12、单位换算系数）。所有数值都由程序按公式精确计算。\n   expr 只能使用四则运算 + - * / %、乘方 ^、括号和以下内置函数：\n   min, max, abs, round(x, 位数), floor, ceil, sqrt, pow, clamp(x, 下限, 上限), pct(数值, 百分比),\n   pmt(本金, 年利率百分比, 期数月) 等额本息月供, fv(本金, 年利率百分比, 年数, 每年计息次数) 复利终值,\n   fv_series(每月投入, 年利率百分比, 月数) 定投终值。能用内置函数表达的计算必须用内置函数，不要自己展开金融公式。\n   变量只能引用 inputs 里真实存在的 id（以及 kind 为 loan 时的系统变量），不能引用 outputs 的 id。\n3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。\n4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。\n5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。\n6. 每个输入项必须有合理的 default、min、max、step，且 min < default < max。\n7. 文案用简体中文，要具体，不要出现占位符或 "等等"。'}, {'role': 'user', 'content': '用户需求：长方体体积计算器\n这是在已有工具上做增量修改。请在保留原有结构与文案风格的前提下，只应用下面的修改要求，输出完整的新规格：\n修改要求：增加表面积结果\n现有规格：{"version": 1, "kind": "generic", "title": "体积计算器", "tagline": "算长方体体积", "icon": "📦", "category": "生活计算", "currency": "¥", "inputs": [{"id": "length", "label": "长", "type": "number", "default": 2, "min": 0, "max": 100, "step": 0.1, "unit": "米"}, {"id": "width", "label": "宽", "type": "number", "default": 3, "min": 0, "max": 100, "step": 0.1, "unit": "米"}, {"id": "height", "label": "高", "type": "number", "default": 4, "min": 0, "max": 100, "step": 0.1, "unit": "米"}], "outputs": [{"id": "volume", "label": "体积", "expr": "length * width * height", "format": "number", "decimals": 2, "emphasis": true}, {"id": "area", "label": "底面积", "expr": "length * width", "format": "number", "decimals": 2, "emphasis": false}], "chart": null, "loan": null, "insights": [], "notes": ""}'}], 'model': 'gpt-5.5', 'max_tokens': 6000, 'stream': False, 'temperature': 0.2}}
+2026-12-15 21:39:43,695 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 21:39:43,696 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 21:39:43,712 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f53df1e51e0>
+2026-12-15 21:39:43,712 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f53dfcfb740> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 21:39:43,725 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f53df1e52a0>
+2026-12-15 21:39:43,725 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 21:39:43,726 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 21:39:43,726 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 21:39:43,726 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 21:39:43,727 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 21:39:48,420 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Wed, 16 Dec 2026 05:39:48 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'725e82c7-9921-4392-8fba-45d4b9f5b1f3'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin, Accept-Encoding'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'763'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'Central US'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121521394375302216031898230'), (b'x-oneapi-trans-id', b'63959417749504851'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999184'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121521394375302216031898230'), (b'req-cost-time', b'4665'), (b'req-arrive-time', b'1797399583749'), (b'resp-start-time', b'1797399588415'), (b'x-envoy-upstream-service-time', b'4663'), (b'content-encoding', b'gzip'), (b'cf-cache-status', b'DYNAMIC'), (b'CF-RAY', b'a6ab596649842ad4-LAX')])
+2026-12-15 21:39:48,422 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 21:39:48,422 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 21:39:48,423 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 21:39:48,423 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 21:39:48,423 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 21:39:48,423 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Wed, 16 Dec 2026 05:39:48 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': '725e82c7-9921-4392-8fba-45d4b9f5b1f3', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin, Accept-Encoding', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '763', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'Central US', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121521394375302216031898230', 'x-oneapi-trans-id': '63959417749504851', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999184', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121521394375302216031898230', 'req-cost-time': '4665', 'req-arrive-time': '1797399583749', 'resp-start-time': '1797399588415', 'x-envoy-upstream-service-time': '4663', 'content-encoding': 'gzip', 'cf-cache-status': 'DYNAMIC', 'cf-ray': 'a6ab596649842ad4-LAX'})
+2026-12-15 21:39:48,424 - openai._base_client - DEBUG - request_id: 2026121521394375302216031898230
+2026-12-15 21:40:12,916 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 21:41:22,408 - main - INFO - === Logging system initialized ===
+2026-12-15 21:41:22,408 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:41:22,408 - main - INFO - Log level: DEBUG
+2026-12-15 21:41:22,409 - main - INFO - Log date: 20261215
+2026-12-15 21:41:22,556 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:41:23,486 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:41:23,507 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:41:23,533 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:41:23,560 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:41:23,587 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:41:23,591 - main - INFO - Included router: routers.health.router
+2026-12-15 21:41:23,603 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:41:23,669 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:41:23,685 - main - INFO - Included router: routers.user.router
+2026-12-15 21:41:23,690 - main - INFO - === Application startup initiated ===
+2026-12-15 21:41:23,690 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:41:30,966 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:41:31,558 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:43:39,579 - main - INFO - === Logging system initialized ===
+2026-12-15 21:43:39,580 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:43:39,580 - main - INFO - Log level: DEBUG
+2026-12-15 21:43:39,580 - main - INFO - Log date: 20261215
+2026-12-15 21:43:39,693 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:43:40,604 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:43:40,661 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:43:40,688 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:43:40,701 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:43:40,756 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:43:40,759 - main - INFO - Included router: routers.health.router
+2026-12-15 21:43:40,769 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:43:40,800 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:43:40,817 - main - INFO - Included router: routers.user.router
+2026-12-15 21:43:40,821 - main - INFO - === Application startup initiated ===
+2026-12-15 21:43:40,822 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:43:45,659 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:43:45,754 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:46:44,651 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 21:47:50,318 - main - INFO - === Logging system initialized ===
+2026-12-15 21:47:50,319 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:47:50,319 - main - INFO - Log level: DEBUG
+2026-12-15 21:47:50,319 - main - INFO - Log date: 20261215
+2026-12-15 21:47:50,458 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:47:51,467 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:47:51,488 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:47:51,511 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:47:51,525 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:47:51,561 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:47:51,565 - main - INFO - Included router: routers.health.router
+2026-12-15 21:47:51,580 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:47:51,608 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:47:51,627 - main - INFO - Included router: routers.user.router
+2026-12-15 21:47:51,630 - main - INFO - === Application startup initiated ===
+2026-12-15 21:47:51,630 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:48:02,266 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:48:02,372 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:51:34,081 - main - INFO - === Logging system initialized ===
+2026-12-15 21:51:34,082 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 21:51:34,082 - main - INFO - Log level: DEBUG
+2026-12-15 21:51:34,082 - main - INFO - Log date: 20261215
+2026-12-15 21:51:34,222 - main - INFO - Included router: routers.aihub.router
+2026-12-15 21:51:35,282 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 21:51:35,306 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 21:51:35,361 - main - INFO - Included router: routers.apps.router
+2026-12-15 21:51:35,376 - main - INFO - Included router: routers.atoms.router
+2026-12-15 21:51:35,402 - main - INFO - Included router: routers.auth.router
+2026-12-15 21:51:35,405 - main - INFO - Included router: routers.health.router
+2026-12-15 21:51:35,417 - main - INFO - Included router: routers.settings.router
+2026-12-15 21:51:35,440 - main - INFO - Included router: routers.storage.router
+2026-12-15 21:51:35,459 - main - INFO - Included router: routers.user.router
+2026-12-15 21:51:35,461 - main - INFO - === Application startup initiated ===
+2026-12-15 21:51:35,462 - main - INFO - === Application startup completed successfully ===
+2026-12-15 21:51:39,707 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 21:51:39,808 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 21:51:52,860 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 21:51:52,860 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 21:51:54,000 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-badc66c8-88af-4b01-90b2-100848019762', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个应用生成智能体，负责把用户的一句话需求拆解成一个可立即运行的小工具方案。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "title": "8 个字以内的工具名称",\n  "kind": "loan | savings | generic",\n  "category": "2-4 个字的分类，如 房产金融 / 储蓄理财 / 生活计算",\n  "summary": "一到两句说明这个工具帮用户算什么",\n  "modules": ["需要包含的功能模块，3 到 5 条，每条 6-14 个字"],\n  "notes": ["实现要点，2 到 3 条，每条不超过 20 个字"]\n}\nkind 的选择规则：涉及贷款、房贷、月供、提前还款的用 loan；涉及存款、复利、定投、收益率、养老规划的用 savings；其余计算类需求用 generic。'}, {'role': 'user', 'content': '装修刷墙涂料计算器：输入房间长宽高和门窗面积，算需要几桶涂料和总价'}], 'model': 'gpt-5.5', 'max_tokens': 1200, 'stream': False, 'temperature': 0.4}}
+2026-12-15 21:51:54,001 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 21:51:54,002 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 21:51:54,016 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f0f026e51b0>
+2026-12-15 21:51:54,016 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f0f03392740> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 21:51:54,026 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f0f026e7f70>
+2026-12-15 21:51:54,026 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 21:51:54,027 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 21:51:54,027 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 21:51:54,027 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 21:51:54,027 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 21:51:57,406 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Wed, 16 Dec 2026 05:51:57 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'63e797f4-8171-4318-bcbf-b88d9735b5da'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'297'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'Central US'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'202612152151544978462323411964'), (b'x-oneapi-trans-id', b'63960642989589335'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999891'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'202612152151544978462323411964'), (b'req-cost-time', b'3352'), (b'req-arrive-time', b'1797400314048'), (b'resp-start-time', b'1797400317401'), (b'x-envoy-upstream-service-time', b'3352'), (b'cf-cache-status', b'DYNAMIC'), (b'Content-Encoding', b'gzip'), (b'CF-RAY', b'a6ab6b3aaaf47c5c-LAX')])
+2026-12-15 21:51:57,407 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 21:51:57,408 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 21:51:57,409 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 21:51:57,409 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 21:51:57,409 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 21:51:57,410 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Wed, 16 Dec 2026 05:51:57 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': '63e797f4-8171-4318-bcbf-b88d9735b5da', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '297', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'Central US', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '202612152151544978462323411964', 'x-oneapi-trans-id': '63960642989589335', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999891', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '202612152151544978462323411964', 'req-cost-time': '3352', 'req-arrive-time': '1797400314048', 'resp-start-time': '1797400317401', 'x-envoy-upstream-service-time': '3352', 'cf-cache-status': 'DYNAMIC', 'content-encoding': 'gzip', 'cf-ray': 'a6ab6b3aaaf47c5c-LAX'})
+2026-12-15 21:51:57,410 - openai._base_client - DEBUG - request_id: 202612152151544978462323411964
+2026-12-15 21:51:57,460 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-055903dc-985a-4682-86ca-1d8406d2ef43', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个小工具规格生成器。根据用户需求输出一个 JSON 规格，前端会用它渲染出可交互的计算器界面。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "kind": "loan | savings | generic",\n  "title": "工具名称，10 个字以内",\n  "tagline": "一句话价值说明，18 个字以内",\n  "icon": "一个 emoji",\n  "category": "2-4 个字的分类",\n  "currency": "¥",\n  "inputs": [\n    {\n      "id": "snake_case 标识，只能用 a-z0-9_",\n      "label": "输入项名称",\n      "type": "number | slider",\n      "default": 100,\n      "min": 0,\n      "max": 1000000,\n      "step": 1,\n      "unit": "元 或 % 或 年，可省略",\n      "help": "可选的一句话说明"\n    }\n  ],\n  "outputs": [\n    {\n      "id": "snake_case 标识",\n      "label": "结果名称",\n      "expr": "用输入项 id 组成的算术表达式",\n      "format": "currency | number | percent | months",\n      "decimals": 2,\n      "emphasis": true,\n      "hint": "可选的一句话解释"\n    }\n  ],\n  "chart": {\n    "mode": "balance | sweep",\n    "title": "图表标题",\n    "xLabel": "横轴名称",\n    "yLabel": "纵轴名称",\n    "xInput": "mode 为 sweep 时必填，填一个数值输入项的 id",\n    "series": [{"label": "曲线名称", "expr": "表达式"}]\n  },\n  "loan": {\n    "principalInput": "本金输入项 id",\n    "rateInput": "年利率(%)输入项 id",\n    "yearsInput": "年限输入项 id",\n    "prepayAmountInput": "提前还款金额输入项 id",\n    "prepayYearInput": "提前还款发生在第几年的输入项 id",\n    "method": "equal_payment | equal_principal",\n    "allowMethodToggle": true,\n    "compareEarlyRepayment": true\n  },\n  "insights": ["2 到 3 条阅读提示，每条 12-24 个字"],\n  "notes": "一句话说明计算口径"\n}\n\n规则：\n1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。\n2. 你只负责写公式，绝不自己计算：expr 里不能出现你算好的结果数字，只能出现输入项 id、系统变量和公式本身需要的常数（如 100、12、单位换算系数）。所有数值都由程序按公式精确计算。\n   expr 只能使用四则运算 + - * / %、乘方 ^、括号和以下内置函数：\n   min, max, abs, round(x, 位数), floor, ceil, sqrt, pow, clamp(x, 下限, 上限), pct(数值, 百分比),\n   pmt(本金, 年利率百分比, 期数月) 等额本息月供, fv(本金, 年利率百分比, 年数, 每年计息次数) 复利终值,\n   fv_series(每月投入, 年利率百分比, 月数) 定投终值。能用内置函数表达的计算必须用内置函数，不要自己展开金融公式。\n   变量只能引用 inputs 里真实存在的 id（以及 kind 为 loan 时的系统变量），不能引用 outputs 的 id。\n3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。\n4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。\n5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。\n6. 每个输入项必须有合理的 default、min、max、step，且 min < default < max。\n7. 文案用简体中文，要具体，不要出现占位符或 "等等"。'}, {'role': 'user', 'content': '用户需求：装修刷墙涂料计算器：输入房间长宽高和门窗面积，算需要几桶涂料和总价\n已确认的方案：{"title": "涂料计算器", "kind": "generic", "category": "生活计算", "summary": "根据房间长宽高、门窗面积和涂料覆盖率，计算需刷墙面积、所需桶数和总价。适合装修前快速估算涂料用量与预算。", "modules": ["房间尺寸输入", "门窗面积扣减", "涂料覆盖率设置", "桶数向上取整", "总价预算计算"], "notes": ["支持多面墙面积计算", "桶数按整桶购买", "可设置单桶价格"]}'}], 'model': 'gpt-5.5', 'max_tokens': 6000, 'stream': False, 'temperature': 0.2}}
+2026-12-15 21:51:57,461 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 21:51:57,462 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 21:51:57,483 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f0f02acc310>
+2026-12-15 21:51:57,483 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f0f02b14a40> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 21:51:57,489 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f0f02acd360>
+2026-12-15 21:51:57,490 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 21:51:57,491 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 21:51:57,491 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 21:51:57,491 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 21:51:57,491 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 21:52:09,188 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Date', b'Wed, 16 Dec 2026 05:52:09 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'apim-request-id', b'3b61cd59-76ef-40b9-a366-75f64892c8d0'), (b'azureai-fe-is-streaming', b'False'), (b'azureai-fe-offer-type', b'paygo'), (b'skip-error-remapping', b'true'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Origin, Accept-Encoding'), (b'x-content-type-options', b'nosniff'), (b'x-http2-stream-id', b'883'), (b'x-ms-aoai-configured-data-retention-days', b'30'), (b'x-ms-is-spilled-over', b'false'), (b'x-ms-region', b'West US 3'), (b'x-ms-served-model', b'gpt-5.5-2026-04-24'), (b'x-oneapi-request-id', b'2026121521515751194400233317943'), (b'x-oneapi-trans-id', b'63960648794506067'), (b'x-ratelimit-abusepenalty-active', b'False'), (b'x-ratelimit-key', b'gpt-5.5'), (b'x-ratelimit-limit-requests', b'1000'), (b'x-ratelimit-limit-tokens', b'1000000'), (b'x-ratelimit-remaining-requests', b'999'), (b'x-ratelimit-remaining-tokens', b'999329'), (b'x-ratelimit-renewalperiod-requests', b'60'), (b'x-ratelimit-renewalperiod-tokens', b'60'), (b'x-ratelimit-reset-requests', b'0'), (b'x-ratelimit-reset-tokens', b'0'), (b'x-request-id', b'2026121521515751194400233317943'), (b'req-cost-time', b'11674'), (b'req-arrive-time', b'1797400317510'), (b'resp-start-time', b'1797400329184'), (b'x-envoy-upstream-service-time', b'11673'), (b'content-encoding', b'gzip'), (b'cf-cache-status', b'DYNAMIC'), (b'CF-RAY', b'a6ab6b505da875b7-LAX')])
+2026-12-15 21:52:09,189 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-15 21:52:09,190 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 21:52:09,190 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 21:52:09,190 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 21:52:09,191 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 21:52:09,191 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "200 OK" Headers({'date': 'Wed, 16 Dec 2026 05:52:09 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'apim-request-id': '3b61cd59-76ef-40b9-a366-75f64892c8d0', 'azureai-fe-is-streaming': 'False', 'azureai-fe-offer-type': 'paygo', 'skip-error-remapping': 'true', 'strict-transport-security': 'max-age=31536000; includeSubDomains; preload', 'vary': 'Origin, Accept-Encoding', 'x-content-type-options': 'nosniff', 'x-http2-stream-id': '883', 'x-ms-aoai-configured-data-retention-days': '30', 'x-ms-is-spilled-over': 'false', 'x-ms-region': 'West US 3', 'x-ms-served-model': 'gpt-5.5-2026-04-24', 'x-oneapi-request-id': '2026121521515751194400233317943', 'x-oneapi-trans-id': '63960648794506067', 'x-ratelimit-abusepenalty-active': 'False', 'x-ratelimit-key': 'gpt-5.5', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-limit-tokens': '1000000', 'x-ratelimit-remaining-requests': '999', 'x-ratelimit-remaining-tokens': '999329', 'x-ratelimit-renewalperiod-requests': '60', 'x-ratelimit-renewalperiod-tokens': '60', 'x-ratelimit-reset-requests': '0', 'x-ratelimit-reset-tokens': '0', 'x-request-id': '2026121521515751194400233317943', 'req-cost-time': '11674', 'req-arrive-time': '1797400317510', 'resp-start-time': '1797400329184', 'x-envoy-upstream-service-time': '11673', 'content-encoding': 'gzip', 'cf-cache-status': 'DYNAMIC', 'cf-ray': 'a6ab6b505da875b7-LAX'})
+2026-12-15 21:52:09,192 - openai._base_client - DEBUG - request_id: 2026121521515751194400233317943
+2026-12-15 21:52:09,207 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 21:52:09,208 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 21:52:09,443 - core.database - INFO - Database connection initialized successfully
+2026-12-15 21:52:09,450 - httpcore.connection - DEBUG - close.started
+2026-12-15 21:52:09,451 - httpcore.connection - DEBUG - close.started
+2026-12-15 21:52:09,451 - httpcore.connection - DEBUG - close.complete
+2026-12-15 21:52:09,453 - httpcore.connection - DEBUG - close.complete
+2026-12-15 22:01:27,184 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:02:13,354 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:03:13,814 - main - INFO - === Logging system initialized ===
+2026-12-15 22:03:13,814 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:03:13,814 - main - INFO - Log level: DEBUG
+2026-12-15 22:03:13,814 - main - INFO - Log date: 20261215
+2026-12-15 22:03:13,932 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:03:15,113 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:03:15,134 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:03:15,170 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:03:15,186 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:03:15,211 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:03:15,214 - main - INFO - Included router: routers.health.router
+2026-12-15 22:03:15,225 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:03:15,265 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:03:15,281 - main - INFO - Included router: routers.user.router
+2026-12-15 22:03:15,284 - main - INFO - === Application startup initiated ===
+2026-12-15 22:03:15,285 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:03:23,655 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:03:23,967 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:13:04,860 - main - INFO - === Logging system initialized ===
+2026-12-15 22:13:04,860 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:13:04,860 - main - INFO - Log level: DEBUG
+2026-12-15 22:13:04,861 - main - INFO - Log date: 20261215
+2026-12-15 22:13:04,981 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:13:05,850 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:13:05,872 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:13:05,899 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:13:05,919 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:13:05,952 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:13:05,955 - main - INFO - Included router: routers.health.router
+2026-12-15 22:13:05,969 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:13:05,995 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:13:06,015 - main - INFO - Included router: routers.user.router
+2026-12-15 22:13:06,019 - main - INFO - === Application startup initiated ===
+2026-12-15 22:13:06,019 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:13:11,056 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:13:11,141 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:17:11,957 - main - INFO - === Logging system initialized ===
+2026-12-15 22:17:11,957 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:17:11,957 - main - INFO - Log level: DEBUG
+2026-12-15 22:17:11,957 - main - INFO - Log date: 20261215
+2026-12-15 22:17:12,100 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:17:12,789 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:17:12,811 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:17:12,836 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:17:12,855 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:17:12,879 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:17:12,882 - main - INFO - Included router: routers.health.router
+2026-12-15 22:17:12,893 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:17:12,914 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:17:12,927 - main - INFO - Included router: routers.user.router
+2026-12-15 22:17:12,930 - main - INFO - === Application startup initiated ===
+2026-12-15 22:17:12,930 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:17:15,198 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:17:15,288 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:18:11,800 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:18:11,802 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:18:11,919 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:20:42,009 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:21:33,879 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:22:38,303 - main - INFO - === Logging system initialized ===
+2026-12-15 22:22:38,303 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:22:38,303 - main - INFO - Log level: DEBUG
+2026-12-15 22:22:38,304 - main - INFO - Log date: 20261215
+2026-12-15 22:22:38,456 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:22:39,404 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:22:39,459 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:22:39,484 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:22:39,501 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:22:39,528 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:22:39,533 - main - INFO - Included router: routers.health.router
+2026-12-15 22:22:39,557 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:22:39,587 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:22:39,605 - main - INFO - Included router: routers.user.router
+2026-12-15 22:22:39,608 - main - INFO - === Application startup initiated ===
+2026-12-15 22:22:39,608 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:22:50,169 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:22:50,246 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:22:50,484 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:22:50,485 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:22:50,600 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:29:26,167 - main - INFO - === Logging system initialized ===
+2026-12-15 22:29:26,169 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:29:26,172 - main - INFO - Log level: DEBUG
+2026-12-15 22:29:26,173 - main - INFO - Log date: 20261215
+2026-12-15 22:29:26,299 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:29:27,276 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:29:27,297 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:29:27,365 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:29:27,383 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:29:27,405 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:29:27,407 - main - INFO - Included router: routers.health.router
+2026-12-15 22:29:27,418 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:29:27,452 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:29:27,471 - main - INFO - Included router: routers.user.router
+2026-12-15 22:29:27,474 - main - INFO - === Application startup initiated ===
+2026-12-15 22:29:27,475 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:29:34,541 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 22:29:34,542 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 22:29:35,745 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-13ef5164-4409-480e-8bca-c41c741420b9', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个小工具规格生成器。根据用户需求输出一个 JSON 规格，前端会用它渲染出可交互的计算器界面。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "kind": "loan | savings | generic",\n  "title": "工具名称，10 个字以内",\n  "tagline": "一句话价值说明，18 个字以内",\n  "icon": "一个 emoji",\n  "category": "2-4 个字的分类",\n  "currency": "¥",\n  "inputs": [\n    {\n      "id": "snake_case 标识，只能用 a-z0-9_",\n      "label": "输入项名称",\n      "type": "number | slider",\n      "default": 100,\n      "min": 0,\n      "max": 1000000,\n      "step": 1,\n      "unit": "元 或 % 或 年，可省略",\n      "help": "可选的一句话说明"\n    }\n  ],\n  "outputs": [\n    {\n      "id": "snake_case 标识",\n      "label": "结果名称",\n      "expr": "用输入项 id 组成的算术表达式",\n      "format": "currency | number | percent | months",\n      "decimals": 2,\n      "emphasis": true,\n      "hint": "可选的一句话解释"\n    }\n  ],\n  "chart": {\n    "mode": "balance | sweep",\n    "title": "图表标题",\n    "xLabel": "横轴名称",\n    "yLabel": "纵轴名称",\n    "xInput": "mode 为 sweep 时必填，填一个数值输入项的 id",\n    "series": [{"label": "曲线名称", "expr": "表达式"}]\n  },\n  "loan": {\n    "principalInput": "本金输入项 id",\n    "rateInput": "年利率(%)输入项 id",\n    "yearsInput": "年限输入项 id",\n    "prepayAmountInput": "提前还款金额输入项 id",\n    "prepayYearInput": "提前还款发生在第几年的输入项 id",\n    "method": "equal_payment | equal_principal",\n    "allowMethodToggle": true,\n    "compareEarlyRepayment": true\n  },\n  "insights": ["2 到 3 条阅读提示，每条 12-24 个字"],\n  "notes": "一句话说明计算口径"\n}\n\n规则：\n1. inputs 数量 2 到 6 个，outputs 数量 2 到 5 个。所有 id 必须唯一，且必须是 a-z0-9_ 组合。\n2. 你只负责写公式，绝不自己计算：expr 里不能出现你算好的结果数字，只能出现输入项 id、系统变量和公式本身需要的常数（如 100、12、单位换算系数）。所有数值都由程序按公式精确计算。\n   expr 只能使用四则运算 + - * / %、乘方 ^、括号和以下内置函数：\n   min, max, abs, round(x, 位数), floor, ceil, sqrt, pow, clamp(x, 下限, 上限), pct(数值, 百分比),\n   pmt(本金, 年利率百分比, 期数月) 等额本息月供, fv(本金, 年利率百分比, 年数, 每年计息次数) 复利终值,\n   fv_series(每月投入, 年利率百分比, 月数) 定投终值。能用内置函数表达的计算必须用内置函数，不要自己展开金融公式。\n   变量只能引用 inputs 里真实存在的 id（以及 kind 为 loan 时的系统变量），不能引用 outputs 的 id。\n3. kind 为 loan 时，loan 字段必填，其中引用的输入项 id 必须真实存在于 inputs；且系统会自动提供这些变量供 expr 使用：payment（月供）、total_interest（总利息）、total_payment（总还款）、months（期数）、interest_saved（提前还款节省利息）、payment_after_prepay（提前还款后月供）、months_saved（缩短月数）、balance_at_prepay（提前还款时剩余本金）。\n4. kind 不为 loan 时，"loan" 必须为 null；chart.mode 为 sweep 时必须给出 xInput（数值型输入项 id）。\n5. kind 为 loan 时 chart.mode 用 balance，series 给两条：{"label":"不提前还款","expr":"payment"} 与 {"label":"提前还款","expr":"payment_after_prepay"}。\n6. 每个输入项必须有合理的 default、min、max、step，且 min < default < max。\n7. 文案用简体中文，要具体，不要出现占位符或 "等等"。'}, {'role': 'user', 'content': '用户需求：房贷计算器\n这是在已有工具上做增量修改。请在保留原有结构与文案风格的前提下，只应用下面的修改要求，输出完整的新规格：\n修改要求：把标题改成我的房贷助手，并增加一个每月收入输入项，显示月供占收入比例\n现有规格：{"version": 1, "kind": "loan", "title": "房贷月供计算器", "tagline": "算清月供，比出提前还款省下的钱", "icon": "🏠", "category": "房产金融", "currency": "¥", "inputs": [{"id": "loan_amount", "label": "贷款金额", "type": "slider", "default": 1200000, "min": 100000, "max": 6000000, "step": 50000, "unit": "元", "help": "商业银行个人住房贷款本金"}, {"id": "annual_rate", "label": "年利率", "type": "number", "default": 3.85, "min": 1, "max": 12, "step": 0.05, "unit": "%", "help": "当前 LPR 加点后的执行利率"}, {"id": "years", "label": "贷款年限", "type": "slider", "default": 30, "min": 1, "max": 30, "step": 1, "unit": "年"}, {"id": "prepay_amount", "label": "计划提前还款", "type": "slider", "default": 200000, "min": 0, "max": 2000000, "step": 10000, "unit": "元", "help": "一次性冲减本金，月供不变、缩短期限"}, {"id": "prepay_year", "label": "提前还款时点", "type": "slider", "default": 5, "min": 1, "max": 30, "step": 1, "unit": "年"}], "outputs": [{"id": "monthly_payment", "label": "每月月供", "expr": "payment", "format": "currency", "decimals": 2, "emphasis": true, "hint": "按当前还款方式计算"}, {"id": "total_interest", "label": "利息总额", "expr": "total_interest", "format": "currency", "decimals": 0, "emphasis": false, "hint": "整个贷款周期支付的利息"}, {"id": "total_payment", "label": "还款总额", "expr": "total_payment", "format": "currency", "decimals": 0, "emphasis": false, "hint": "本金加利息合计"}, {"id": "interest_saved", "label": "提前还款省息", "expr": "interest_saved", "format": "currency", "decimals": 0, "emphasis": true, "hint": "与不提前还款相比节省的利息"}, {"id": "months_saved", "label": "缩短期限", "expr": "months_saved", "format": "months", "decimals": 0, "emphasis": false, "hint": "保持月供不变可提前结清的时长"}], "chart": {"mode": "balance", "title": "剩余本金走势", "xLabel": "贷款年份", "yLabel": "剩余本金", "series": [{"label": "不提前还款", "expr": "payment"}, {"label": "提前还款", "expr": "payment_after_prepay"}]}, "loan": {"principalInput": "loan_amount", "rateInput": "annual_rate", "yearsInput": "years", "prepayAmountInput": "prepay_amount", "prepayYearInput": "prepay_year", "method": "equal_payment", "allowMethodToggle": true, "compareEarlyRepayment": true}, "insights": ["月供下降幅度通常小于本金下降幅度，因为利息按剩余本金计提。", "提前还款越早，节省的利息越多；第 5 年前后通常是最佳时点。", "等额本金总利息更低，但前期月供压力明显更大。"], "notes": "按等额本息/等额本金两种常见还款方式测算，提前还款采用月供不变、缩短期限的口径。", "model": "builtin"}'}], 'model': 'gpt-5.5', 'max_tokens': 6000, 'stream': False, 'temperature': 0.2}}
+2026-12-15 22:29:35,747 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 22:29:35,747 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 22:29:35,768 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f353a8351e0>
+2026-12-15 22:29:35,769 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f353db845c0> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 22:29:35,777 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f353a8352a0>
+2026-12-15 22:29:35,778 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 22:29:35,778 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 22:29:35,779 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 22:29:35,779 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 22:29:35,779 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 22:29:35,826 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 403, b'Forbidden', [(b'Date', b'Wed, 16 Dec 2026 06:29:35 GMT'), (b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'x-oneapi-request-id', b'2026121522293580501628010035811'), (b'x-oneapi-trans-id', b'63964437576418134'), (b'x-request-id', b'2026121522293580501628010035811'), (b'req-cost-time', b'19'), (b'req-arrive-time', b'1797402575802'), (b'resp-start-time', b'1797402575822'), (b'x-envoy-upstream-service-time', b'18'), (b'cf-cache-status', b'DYNAMIC'), (b'Content-Encoding', b'gzip'), (b'CF-RAY', b'a6aba2729aa3062a-LAX')])
+2026-12-15 22:29:35,827 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-12-15 22:29:35,828 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 22:29:35,828 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 22:29:35,828 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 22:29:35,829 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 22:29:35,829 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "403 Forbidden" Headers({'date': 'Wed, 16 Dec 2026 06:29:35 GMT', 'content-type': 'application/json; charset=utf-8', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'x-oneapi-request-id': '2026121522293580501628010035811', 'x-oneapi-trans-id': '63964437576418134', 'x-request-id': '2026121522293580501628010035811', 'req-cost-time': '19', 'req-arrive-time': '1797402575802', 'resp-start-time': '1797402575822', 'x-envoy-upstream-service-time': '18', 'cf-cache-status': 'DYNAMIC', 'content-encoding': 'gzip', 'cf-ray': 'a6aba2729aa3062a-LAX'})
+2026-12-15 22:29:35,829 - openai._base_client - DEBUG - request_id: 2026121522293580501628010035811
+2026-12-15 22:29:35,829 - openai._base_client - DEBUG - Encountered httpx.HTTPStatusError
+Traceback (most recent call last):
+  File "/opt/python/envs/mgx-chat/lib/python3.10/site-packages/openai/_base_client.py", line 1646, in request
+    response.raise_for_status()
+  File "/opt/python/envs/mgx-chat/lib/python3.10/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '403 Forbidden' for url 'https://llmapi-api.deepwisdom.ai/v1/chat/completions'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403
+2026-12-15 22:29:35,831 - openai._base_client - DEBUG - Not retrying
+2026-12-15 22:29:35,831 - openai._base_client - DEBUG - Re-raising status error
+2026-12-15 22:29:35,832 - services.aihub - ERROR - gentxt error: Error code: 403 - {'error': {'message': 'AI balance is insufficient to finish the operation. Please go to the settings to top up. (request id: 2026121522293580501628010035811)', 'type': 'one_api_error', 'param': '', 'code': 'insufficient_ai_balance'}}
+2026-12-15 22:29:35,832 - routers.atoms - ERROR - Spec generation failed: Error code: 403 - {'error': {'message': 'AI balance is insufficient to finish the operation. Please go to the settings to top up. (request id: 2026121522293580501628010035811)', 'type': 'one_api_error', 'param': '', 'code': 'insufficient_ai_balance'}}
+2026-12-15 22:29:37,767 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:29:37,855 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:29:38,141 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:29:38,143 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:29:38,383 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:29:38,388 - httpcore.connection - DEBUG - close.started
+2026-12-15 22:29:38,388 - httpcore.connection - DEBUG - close.complete
+2026-12-15 22:32:21,477 - main - INFO - === Logging system initialized ===
+2026-12-15 22:32:21,477 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:32:21,477 - main - INFO - Log level: DEBUG
+2026-12-15 22:32:21,477 - main - INFO - Log date: 20261215
+2026-12-15 22:32:21,583 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:32:22,271 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:32:22,289 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:32:22,310 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:32:22,333 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:32:22,358 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:32:22,360 - main - INFO - Included router: routers.health.router
+2026-12-15 22:32:22,372 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:32:22,395 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:32:22,410 - main - INFO - Included router: routers.user.router
+2026-12-15 22:32:22,414 - main - INFO - === Application startup initiated ===
+2026-12-15 22:32:22,414 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:32:23,498 - main - INFO - === Logging system initialized ===
+2026-12-15 22:32:23,499 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:32:23,499 - main - INFO - Log level: DEBUG
+2026-12-15 22:32:23,499 - main - INFO - Log date: 20261215
+2026-12-15 22:32:23,599 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:32:24,332 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:32:24,355 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:32:24,383 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:32:24,402 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:32:24,425 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:32:24,428 - main - INFO - Included router: routers.health.router
+2026-12-15 22:32:24,438 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:32:24,456 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:32:24,475 - main - INFO - Included router: routers.user.router
+2026-12-15 22:32:24,478 - main - INFO - === Application startup initiated ===
+2026-12-15 22:32:24,478 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:34:51,401 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:35:52,887 - main - INFO - === Logging system initialized ===
+2026-12-15 22:35:52,887 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:35:52,887 - main - INFO - Log level: DEBUG
+2026-12-15 22:35:52,887 - main - INFO - Log date: 20261215
+2026-12-15 22:35:52,995 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:35:53,895 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:35:53,958 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:35:53,982 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:35:53,997 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:35:54,024 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:35:54,026 - main - INFO - Included router: routers.health.router
+2026-12-15 22:35:54,036 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:35:54,070 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:35:54,084 - main - INFO - Included router: routers.user.router
+2026-12-15 22:35:54,087 - main - INFO - === Application startup initiated ===
+2026-12-15 22:35:54,088 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:36:07,633 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:36:07,724 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:36:07,966 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:36:07,967 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:36:08,088 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:37:27,474 - main - INFO - === Logging system initialized ===
+2026-12-15 22:37:27,474 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:37:27,474 - main - INFO - Log level: DEBUG
+2026-12-15 22:37:27,474 - main - INFO - Log date: 20261215
+2026-12-15 22:37:27,599 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:37:28,519 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:37:28,554 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:37:28,586 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:37:28,605 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:37:28,635 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:37:28,638 - main - INFO - Included router: routers.health.router
+2026-12-15 22:37:28,655 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:37:28,683 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:37:28,701 - main - INFO - Included router: routers.user.router
+2026-12-15 22:37:28,705 - main - INFO - === Application startup initiated ===
+2026-12-15 22:37:28,705 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:37:35,307 - core.config - DEBUG - Read dynamic attribute app_ai_base_url from environment variable APP_AI_BASE_URL
+2026-12-15 22:37:35,307 - core.config - DEBUG - Read dynamic attribute app_ai_key from environment variable APP_AI_KEY
+2026-12-15 22:37:36,465 - openai._base_client - DEBUG - Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-1769567a-f1d0-42b0-a97f-7192fd048588', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': '你是一个应用生成智能体，负责把用户的一句话需求拆解成一个可立即运行的小工具方案。\n只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块。JSON 结构：\n{\n  "title": "8 个字以内的工具名称",\n  "kind": "loan | savings | generic",\n  "category": "2-4 个字的分类，如 房产金融 / 储蓄理财 / 生活计算",\n  "summary": "一到两句说明这个工具帮用户算什么",\n  "modules": ["需要包含的功能模块，3 到 5 条，每条 6-14 个字"],\n  "notes": ["实现要点，2 到 3 条，每条不超过 20 个字"]\n}\nkind 的选择规则：涉及贷款、房贷、月供、提前还款的用 loan；涉及存款、复利、定投、收益率、养老规划的用 savings；其余计算类需求用 generic。'}, {'role': 'user', 'content': '房贷计算器'}], 'model': 'gpt-5.5', 'max_tokens': 1200, 'stream': False, 'temperature': 0.4}}
+2026-12-15 22:37:36,466 - openai._base_client - DEBUG - Sending HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions
+2026-12-15 22:37:36,468 - httpcore.connection - DEBUG - connect_tcp.started host='llmapi-api.deepwisdom.ai' port=443 local_address=None timeout=5.0 socket_options=None
+2026-12-15 22:37:36,486 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f07d90057e0>
+2026-12-15 22:37:36,487 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x7f07dc14fd40> server_hostname='llmapi-api.deepwisdom.ai' timeout=5.0
+2026-12-15 22:37:36,494 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.anyio.AnyIOStream object at 0x7f07d90070a0>
+2026-12-15 22:37:36,495 - httpcore.http11 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2026-12-15 22:37:36,495 - httpcore.http11 - DEBUG - send_request_headers.complete
+2026-12-15 22:37:36,495 - httpcore.http11 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2026-12-15 22:37:36,496 - httpcore.http11 - DEBUG - send_request_body.complete
+2026-12-15 22:37:36,496 - httpcore.http11 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2026-12-15 22:37:36,536 - httpcore.http11 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 403, b'Forbidden', [(b'Date', b'Wed, 16 Dec 2026 06:37:36 GMT'), (b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'server', b'cloudflare'), (b'x-oneapi-request-id', b'2026121522373651983391915523564'), (b'x-oneapi-trans-id', b'63965244090745685'), (b'x-request-id', b'2026121522373651983391915523564'), (b'req-cost-time', b'14'), (b'req-arrive-time', b'1797403056517'), (b'resp-start-time', b'1797403056531'), (b'x-envoy-upstream-service-time', b'12'), (b'cf-cache-status', b'DYNAMIC'), (b'Content-Encoding', b'gzip'), (b'CF-RAY', b'a6abae2f1837a36f-LAX')])
+2026-12-15 22:37:36,537 - httpx - INFO - HTTP Request: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-12-15 22:37:36,538 - httpcore.http11 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2026-12-15 22:37:36,539 - httpcore.http11 - DEBUG - receive_response_body.complete
+2026-12-15 22:37:36,539 - httpcore.http11 - DEBUG - response_closed.started
+2026-12-15 22:37:36,539 - httpcore.http11 - DEBUG - response_closed.complete
+2026-12-15 22:37:36,540 - openai._base_client - DEBUG - HTTP Response: POST https://llmapi-api.deepwisdom.ai/v1/chat/completions "403 Forbidden" Headers({'date': 'Wed, 16 Dec 2026 06:37:36 GMT', 'content-type': 'application/json; charset=utf-8', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'server': 'cloudflare', 'x-oneapi-request-id': '2026121522373651983391915523564', 'x-oneapi-trans-id': '63965244090745685', 'x-request-id': '2026121522373651983391915523564', 'req-cost-time': '14', 'req-arrive-time': '1797403056517', 'resp-start-time': '1797403056531', 'x-envoy-upstream-service-time': '12', 'cf-cache-status': 'DYNAMIC', 'content-encoding': 'gzip', 'cf-ray': 'a6abae2f1837a36f-LAX'})
+2026-12-15 22:37:36,540 - openai._base_client - DEBUG - request_id: 2026121522373651983391915523564
+2026-12-15 22:37:36,540 - openai._base_client - DEBUG - Encountered httpx.HTTPStatusError
+Traceback (most recent call last):
+  File "/opt/python/envs/mgx-chat/lib/python3.10/site-packages/openai/_base_client.py", line 1646, in request
+    response.raise_for_status()
+  File "/opt/python/envs/mgx-chat/lib/python3.10/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '403 Forbidden' for url 'https://llmapi-api.deepwisdom.ai/v1/chat/completions'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403
+2026-12-15 22:37:36,541 - openai._base_client - DEBUG - Not retrying
+2026-12-15 22:37:36,541 - openai._base_client - DEBUG - Re-raising status error
+2026-12-15 22:37:36,542 - services.aihub - ERROR - gentxt error: Error code: 403 - {'error': {'message': 'AI balance is insufficient to finish the operation. Please go to the settings to top up. (request id: 2026121522373651983391915523564)', 'type': 'one_api_error', 'param': '', 'code': 'insufficient_ai_balance'}}
+2026-12-15 22:37:36,542 - routers.atoms - ERROR - Plan generation failed: Error code: 403 - {'error': {'message': 'AI balance is insufficient to finish the operation. Please go to the settings to top up. (request id: 2026121522373651983391915523564)', 'type': 'one_api_error', 'param': '', 'code': 'insufficient_ai_balance'}}
+2026-12-15 22:37:37,387 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:37:37,471 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:37:37,711 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:37:37,712 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:37:37,947 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:37:37,952 - httpcore.connection - DEBUG - close.started
+2026-12-15 22:37:37,957 - httpcore.connection - DEBUG - close.complete
+2026-12-15 22:41:08,242 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 22:41:58,088 - main - INFO - === Logging system initialized ===
+2026-12-15 22:41:58,088 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:41:58,088 - main - INFO - Log level: DEBUG
+2026-12-15 22:41:58,088 - main - INFO - Log date: 20261215
+2026-12-15 22:41:58,209 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:41:59,270 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:41:59,292 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:41:59,320 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:41:59,335 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:41:59,371 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:41:59,375 - main - INFO - Included router: routers.health.router
+2026-12-15 22:41:59,388 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:41:59,411 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:41:59,428 - main - INFO - Included router: routers.user.router
+2026-12-15 22:41:59,431 - main - INFO - === Application startup initiated ===
+2026-12-15 22:41:59,431 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:42:09,379 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:42:09,462 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:42:09,692 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:42:09,693 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:42:09,801 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:58:49,656 - main - INFO - === Logging system initialized ===
+2026-12-15 22:58:49,657 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 22:58:49,657 - main - INFO - Log level: DEBUG
+2026-12-15 22:58:49,657 - main - INFO - Log date: 20261215
+2026-12-15 22:58:49,785 - main - INFO - Included router: routers.aihub.router
+2026-12-15 22:58:50,781 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 22:58:50,807 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 22:58:50,837 - main - INFO - Included router: routers.apps.router
+2026-12-15 22:58:50,860 - main - INFO - Included router: routers.atoms.router
+2026-12-15 22:58:50,887 - main - INFO - Included router: routers.auth.router
+2026-12-15 22:58:50,891 - main - INFO - Included router: routers.health.router
+2026-12-15 22:58:50,904 - main - INFO - Included router: routers.settings.router
+2026-12-15 22:58:50,931 - main - INFO - Included router: routers.storage.router
+2026-12-15 22:58:50,953 - main - INFO - Included router: routers.user.router
+2026-12-15 22:58:50,956 - main - INFO - === Application startup initiated ===
+2026-12-15 22:58:50,957 - main - INFO - === Application startup completed successfully ===
+2026-12-15 22:58:59,579 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 22:58:59,694 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 22:58:59,925 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 22:58:59,927 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 22:59:00,075 - core.database - INFO - Database connection initialized successfully
+2026-12-15 22:59:43,931 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 23:00:30,084 - main - INFO - === Logging system initialized ===
+2026-12-15 23:00:30,085 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:00:30,085 - main - INFO - Log level: DEBUG
+2026-12-15 23:00:30,085 - main - INFO - Log date: 20261215
+2026-12-15 23:00:30,220 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:00:31,110 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:00:31,162 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:00:31,187 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:00:31,205 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:00:31,250 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:00:31,254 - main - INFO - Included router: routers.health.router
+2026-12-15 23:00:31,265 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:00:31,286 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:00:31,299 - main - INFO - Included router: routers.user.router
+2026-12-15 23:00:31,302 - main - INFO - === Application startup initiated ===
+2026-12-15 23:00:31,302 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:00:46,034 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:00:46,118 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:00:46,352 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:00:46,354 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:00:46,470 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:09:48,155 - main - INFO - === Logging system initialized ===
+2026-12-15 23:09:48,155 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:09:48,155 - main - INFO - Log level: DEBUG
+2026-12-15 23:09:48,155 - main - INFO - Log date: 20261215
+2026-12-15 23:09:48,275 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:09:49,180 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:09:49,197 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:09:49,219 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:09:49,254 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:09:49,274 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:09:49,278 - main - INFO - Included router: routers.health.router
+2026-12-15 23:09:49,289 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:09:49,309 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:09:49,322 - main - INFO - Included router: routers.user.router
+2026-12-15 23:09:49,324 - main - INFO - === Application startup initiated ===
+2026-12-15 23:09:49,325 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:09:57,745 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:09:57,825 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:09:58,066 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:09:58,068 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:09:58,185 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:10:24,313 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 23:11:13,010 - main - INFO - === Logging system initialized ===
+2026-12-15 23:11:13,010 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:11:13,010 - main - INFO - Log level: DEBUG
+2026-12-15 23:11:13,010 - main - INFO - Log date: 20261215
+2026-12-15 23:11:13,112 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:11:14,084 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:11:14,103 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:11:14,128 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:11:14,154 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:11:14,178 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:11:14,181 - main - INFO - Included router: routers.health.router
+2026-12-15 23:11:14,193 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:11:14,215 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:11:14,230 - main - INFO - Included router: routers.user.router
+2026-12-15 23:11:14,233 - main - INFO - === Application startup initiated ===
+2026-12-15 23:11:14,234 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:11:28,196 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:11:28,281 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:11:28,539 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:11:28,540 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:11:28,653 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:12:04,769 - main - INFO - === Logging system initialized ===
+2026-12-15 23:12:04,769 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:12:04,769 - main - INFO - Log level: DEBUG
+2026-12-15 23:12:04,769 - main - INFO - Log date: 20261215
+2026-12-15 23:12:04,877 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:12:05,780 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:12:05,798 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:12:05,820 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:12:05,832 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:12:05,874 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:12:05,877 - main - INFO - Included router: routers.health.router
+2026-12-15 23:12:05,887 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:12:05,909 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:12:05,968 - main - INFO - Included router: routers.user.router
+2026-12-15 23:12:05,972 - main - INFO - === Application startup initiated ===
+2026-12-15 23:12:05,972 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:12:16,165 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:12:16,254 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:12:16,505 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:12:16,506 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:12:16,630 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:12:21,952 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 23:13:07,008 - main - INFO - === Logging system initialized ===
+2026-12-15 23:13:07,008 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:13:07,008 - main - INFO - Log level: DEBUG
+2026-12-15 23:13:07,008 - main - INFO - Log date: 20261215
+2026-12-15 23:13:07,114 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:13:07,970 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:13:07,989 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:13:08,010 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:13:08,062 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:13:08,084 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:13:08,087 - main - INFO - Included router: routers.health.router
+2026-12-15 23:13:08,097 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:13:08,120 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:13:08,135 - main - INFO - Included router: routers.user.router
+2026-12-15 23:13:08,152 - main - INFO - === Application startup initiated ===
+2026-12-15 23:13:08,152 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:13:18,396 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:13:18,478 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:13:18,724 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:13:18,725 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:13:18,846 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:34:16,489 - main - INFO - === Logging system initialized ===
+2026-12-15 23:34:16,490 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:34:16,490 - main - INFO - Log level: DEBUG
+2026-12-15 23:34:16,490 - main - INFO - Log date: 20261215
+2026-12-15 23:34:16,763 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:34:17,618 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:34:17,675 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:34:17,741 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:34:17,804 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:34:17,891 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:34:17,913 - main - INFO - Included router: routers.health.router
+2026-12-15 23:34:17,942 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:34:17,997 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:34:18,058 - main - INFO - Included router: routers.user.router
+2026-12-15 23:34:18,062 - main - INFO - === Application startup initiated ===
+2026-12-15 23:34:18,062 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:34:36,058 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:34:36,141 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:34:36,375 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:34:36,376 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:34:36,489 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:39:41,188 - main - INFO - === Logging system initialized ===
+2026-12-15 23:39:41,188 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:39:41,188 - main - INFO - Log level: DEBUG
+2026-12-15 23:39:41,189 - main - INFO - Log date: 20261215
+2026-12-15 23:39:41,301 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:39:42,013 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:39:42,031 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:39:42,069 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:39:42,086 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:39:42,096 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:39:42,115 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:39:42,117 - main - INFO - Included router: routers.health.router
+2026-12-15 23:39:42,126 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:39:42,144 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:39:42,158 - main - INFO - Included router: routers.user.router
+2026-12-15 23:39:42,161 - main - INFO - === Application startup initiated ===
+2026-12-15 23:39:42,161 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:39:59,892 - main - INFO - === Logging system initialized ===
+2026-12-15 23:39:59,892 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:39:59,893 - main - INFO - Log level: DEBUG
+2026-12-15 23:39:59,893 - main - INFO - Log date: 20261215
+2026-12-15 23:40:00,001 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:40:00,708 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:40:00,727 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:40:00,799 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:40:00,819 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:40:00,828 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:40:00,845 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:40:00,848 - main - INFO - Included router: routers.health.router
+2026-12-15 23:40:00,859 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:40:00,881 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:40:00,898 - main - INFO - Included router: routers.user.router
+2026-12-15 23:40:00,902 - main - INFO - === Application startup initiated ===
+2026-12-15 23:40:00,902 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:40:02,008 - main - INFO - === Logging system initialized ===
+2026-12-15 23:40:02,008 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:40:02,008 - main - INFO - Log level: DEBUG
+2026-12-15 23:40:02,008 - main - INFO - Log date: 20261215
+2026-12-15 23:40:02,112 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:40:02,894 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:40:02,914 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:40:02,953 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:40:02,971 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:40:02,983 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:40:03,002 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:40:03,010 - main - INFO - Included router: routers.health.router
+2026-12-15 23:40:03,020 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:40:03,040 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:40:03,056 - main - INFO - Included router: routers.user.router
+2026-12-15 23:40:03,060 - main - INFO - === Application startup initiated ===
+2026-12-15 23:40:03,060 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:40:04,169 - main - INFO - === Logging system initialized ===
+2026-12-15 23:40:04,169 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:40:04,169 - main - INFO - Log level: DEBUG
+2026-12-15 23:40:04,169 - main - INFO - Log date: 20261215
+2026-12-15 23:40:04,263 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:40:04,944 - main - INFO - Included router: routers.app_input_states.router
+2026-12-15 23:40:04,966 - main - INFO - Included router: routers.app_versions.router
+2026-12-15 23:40:04,999 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:40:05,018 - main - INFO - Included router: routers.apps.router
+2026-12-15 23:40:05,030 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:40:05,046 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:40:05,048 - main - INFO - Included router: routers.health.router
+2026-12-15 23:40:05,058 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:40:05,080 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:40:05,094 - main - INFO - Included router: routers.user.router
+2026-12-15 23:40:05,097 - main - INFO - === Application startup initiated ===
+2026-12-15 23:40:05,097 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:40:31,330 - main - INFO - === Logging system initialized ===
+2026-12-15 23:40:31,331 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:40:31,331 - main - INFO - Log level: DEBUG
+2026-12-15 23:40:31,331 - main - INFO - Log date: 20261215
+2026-12-15 23:40:31,421 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:40:32,172 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:40:32,185 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:40:32,202 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:40:32,207 - main - INFO - Included router: routers.health.router
+2026-12-15 23:40:32,219 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:40:32,242 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:40:32,260 - main - INFO - Included router: routers.user.router
+2026-12-15 23:40:32,264 - main - INFO - === Application startup initiated ===
+2026-12-15 23:40:32,264 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:41:14,379 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:41:14,499 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:41:14,505 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:41:14,506 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:41:14,651 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:43:21,749 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 23:44:20,398 - main - INFO - === Logging system initialized ===
+2026-12-15 23:44:20,398 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:44:20,399 - main - INFO - Log level: DEBUG
+2026-12-15 23:44:20,399 - main - INFO - Log date: 20261215
+2026-12-15 23:44:20,513 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:44:21,381 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:44:21,402 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:44:21,420 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:44:21,425 - main - INFO - Included router: routers.health.router
+2026-12-15 23:44:21,437 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:44:21,498 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:44:21,512 - main - INFO - Included router: routers.user.router
+2026-12-15 23:44:21,515 - main - INFO - === Application startup initiated ===
+2026-12-15 23:44:21,516 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:44:29,501 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:44:29,714 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:44:30,001 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:44:30,002 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:44:30,318 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:54:04,979 - main - INFO - === Logging system initialized ===
+2026-12-15 23:54:04,979 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:54:04,979 - main - INFO - Log level: DEBUG
+2026-12-15 23:54:04,979 - main - INFO - Log date: 20261215
+2026-12-15 23:54:05,120 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:54:05,998 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:54:06,016 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:54:06,036 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:54:06,039 - main - INFO - Included router: routers.health.router
+2026-12-15 23:54:06,050 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:54:06,075 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:54:06,112 - main - INFO - Included router: routers.user.router
+2026-12-15 23:54:06,117 - main - INFO - === Application startup initiated ===
+2026-12-15 23:54:06,117 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:54:10,979 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:54:11,059 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:54:11,299 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:54:11,301 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:54:11,444 - core.database - INFO - Database connection initialized successfully
+2026-12-15 23:54:58,834 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me
+2026-12-15 23:55:49,684 - main - INFO - === Logging system initialized ===
+2026-12-15 23:55:49,684 - main - INFO - Log file: logs/app_20261215.log
+2026-12-15 23:55:49,684 - main - INFO - Log level: DEBUG
+2026-12-15 23:55:49,684 - main - INFO - Log date: 20261215
+2026-12-15 23:55:49,801 - main - INFO - Included router: routers.aihub.router
+2026-12-15 23:55:50,657 - main - INFO - Included router: routers.app_workspace.router
+2026-12-15 23:55:50,707 - main - INFO - Included router: routers.atoms.router
+2026-12-15 23:55:50,724 - main - INFO - Included router: routers.auth.router
+2026-12-15 23:55:50,727 - main - INFO - Included router: routers.health.router
+2026-12-15 23:55:50,741 - main - INFO - Included router: routers.settings.router
+2026-12-15 23:55:50,760 - main - INFO - Included router: routers.storage.router
+2026-12-15 23:55:50,772 - main - INFO - Included router: routers.user.router
+2026-12-15 23:55:50,775 - main - INFO - === Application startup initiated ===
+2026-12-15 23:55:50,775 - main - INFO - === Application startup completed successfully ===
+2026-12-15 23:55:57,698 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-15 23:55:57,908 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-15 23:55:58,202 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-15 23:55:58,204 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-15 23:55:58,616 - core.database - INFO - Database connection initialized successfully
