@@ -1,6 +1,7 @@
 import react from '../../node_modules/react/umd/react.production.min.js?raw';
 import dom from '../../node_modules/react-dom/umd/react-dom.production.min.js?raw';
 import { transform } from 'sucrase';
+import {programStyles} from './program-styles';
 import type { Program } from './spec';
 
 function encode(value:unknown){return JSON.stringify(value).replace(/</g,'\\u003c')}
@@ -8,9 +9,9 @@ export function previewDocument(program:Program,state:unknown=null,trial=false){
   const {source,theme,steps}=program;
   if(!/\buseProgress\s*\(/.test(source)||!source.includes('App')||/\b(?:eval|fetch|import|export|XMLHttpRequest|WebSocket|localStorage|sessionStorage|location|postMessage|parent|top\.window)\b|while\s*\(\s*true\s*\)/.test(source))throw Error('请使用独立 App 组件、useProgress 和本地交互，不引入外部资源');
   const code=transform(source,{transforms:['jsx'],production:true}).code.replace(/<\/script/gi,'<\\/script');
-  const vars=Object.entries(theme).filter(([k,v])=>/^(accent|paper|board)$/.test(k)&&/^#[\da-f]{6}$/i.test(v)).map(([k,v])=>`--${k}:${v}`).join(';');
+  const styles = programStyles(theme);
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'"><style>
-  :root{${vars};--ink:#211e36;--card:#fff;--line:#dedcec}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui}main{margin:auto;padding:18px;max-width:640px}.row{display:flex;gap:10px;align-items:center}.card{margin-top:12px;padding:14px;background:var(--card);border-radius:14px}button,input,textarea,select{font:inherit;padding:10px 15px;border-radius:12px;border:1px solid var(--line)}button{background:var(--accent);color:white;border:none;cursor:pointer}button:active{transform:scale(.96)}input:not([type=checkbox]){min-width:0;flex:1}input{accent-color:var(--accent)}.soft{background:var(--paper);color:var(--ink)}small{color:var(--accent);font-weight:700}h1{font-size:26px}</style></head><body><div id="root"></div>
+  ${styles}</style></head><body><div id="root"></div>
   <script>${react}\n</script><script>${dom}\n</script><script>
   const send=(type,data)=>parent.postMessage({type,data},'*');
   const fail=e=>send('fault',String(e.message||e).slice(0,500));

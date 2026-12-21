@@ -30,7 +30,6 @@ import {
   appsApi,
   errorMessage,
   getOwnerKey,
-  exportSpec,
   generatePlan,
   generateSpec,
   parseSpec,
@@ -714,14 +713,17 @@ export default function Workspace() {
                 {spec ? (
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
-                    onClick={() => exportSpec(spec, app?.slug ?? spec.title)}
-                    aria-label="导出规格 JSON"
-                    title="导出规格 JSON"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-full !bg-transparent px-2 text-foreground hover:!bg-transparent"
+                    onClick={() => import('@/lib/export-project')
+                      .then(({downloadProject}) => downloadProject(spec, app?.slug ?? spec.title))
+                      .catch(error => toast.error('工程导出失败', {description:errorMessage(error)}))}
+                    aria-label="导出独立 React 工程 ZIP"
+                    title="导出独立 React 工程 ZIP"
                   >
                     <Download className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">导出工程</span>
                   </Button>
                 ) : null}
                 {app ? (

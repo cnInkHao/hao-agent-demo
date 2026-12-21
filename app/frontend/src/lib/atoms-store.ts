@@ -178,18 +178,6 @@ export function remixApp(source: AppRecord) {
   return call<AppRecord>(`${API_ROOT}/apps/${source.id}/remix`, 'POST');
 }
 
-/** Download the spec as a JSON file the runtime can render again. */
-export function exportSpec(spec: AppSpec, name: string) {
-  const blob = new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${name || 'atoms-app'}.json`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
 
 export interface GenerateOptions {
   prompt: string;
