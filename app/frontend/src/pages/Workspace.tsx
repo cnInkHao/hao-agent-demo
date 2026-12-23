@@ -226,14 +226,21 @@ export default function Workspace() {
 
     try {
       if (!/计算器|房贷|月供|复利|体积计算|BMI计算/i.test(trimmed) || /2048|游戏|待办|todo/i.test(trimmed)) {
+        let fallbackReason = '';
         const next = await buildReact(trimmed,drill,(stage,detail)=>{
           if(stage==='spec'){
-            updateStep('plan',{status:'done',detail});updateStep('spec',{status:'running'});
-          }else{
-            updateStep('spec',{status:'done'});updateStep('check',{status:'running',detail});
+            updateStep('plan',{status:'done',detail});
+          } else if(stage==='building') {
+            updateStep('spec',{status:'running',detail});
+            updateStep('check',{status:'pending',detail:''});
+          } else {
+            if(stage==='fallback') fallbackReason = detail;
+            updateStep('spec',{status:'done'});
+            updateStep('check',{status:'running',detail});
           }
         });
-        updateStep('spec',{status:'done',detail:stepDetailForSpec(next)});
+        updateStep('spec',{status:'done',detail:[stepDetailForSpec(next),fallbackReason].filter(Boolean).join(' · ')});
+        if (fallbackReason) toast.warning('模型未完成生成，已使用本地示例',{description:fallbackReason});
         previewInstance.current += 1;
         storeDraft({spec: next, prompt: trimmed});
         setSpec(next);setApp(null);setVersions([]);
