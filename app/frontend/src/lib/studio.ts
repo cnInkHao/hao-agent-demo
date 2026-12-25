@@ -1,6 +1,6 @@
 import type {AppSpec} from './spec';
 import {studio, errorMessage, type Blueprint} from './atoms-store';
-import {artifact, example, recolor, palette} from './react-examples';
+import {artifact, recolor, palette} from './react-examples';
 import {trialRun} from './react-frame';
 
 export async function buildReact(prompt:string, drill:boolean, report:(stage:string,detail:string)=>void, base?:AppSpec, instruction='') {
@@ -30,10 +30,13 @@ export async function buildReact(prompt:string, drill:boolean, report:(stage:str
       clearInterval(timer);
       received = true;
       source = result.source;
+      if ('failure' in result) throw Error(result.failure);
       if (source.trim() === base?.program?.source.trim()) throw Error('源码未发生变化');
       const spec = artifact(result.title,result.tagline,source,result.steps,result.model || 'claude-opus-5-5',{...palette,...base?.program?.theme});
-      report('check','正在编译并验证交互');
+      if (!result.checks?.length) throw Error('后端未返回执行沙箱验收结果，请检查服务版本');
+      report('check',`后端沙箱通过：${result.checks.join('、')}，正在验证浏览器交互`);
       await trialRun(spec.program!);
+      report('verified',`后端沙箱通过：${result.checks.join('、')} · 浏览器交互通过`);
       return spec;
     } catch (issue) {
       const detail = String(errorMessage(issue)).slice(0,1000);
@@ -54,9 +57,5 @@ export async function buildReact(prompt:string, drill:boolean, report:(stage:str
     } finally { clearInterval(timer); }
   }
   const reason = drill ? '故障演练' : failures.join('；');
-  const fallback = !base && example(prompt);
-  if (!fallback?.program) throw Error(`${reason}。${base?'无法完成修改，保留原版':'当前需求没有本地示例，请稍后重试'}`);
-  report('fallback',reason);
-  await trialRun(fallback.program);
-  return fallback;
+  throw Error(`${reason}。${base?'无法完成修改，保留原版':'生成未通过，未使用本地示例'}`);
 }

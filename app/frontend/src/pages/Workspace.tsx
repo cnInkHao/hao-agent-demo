@@ -41,6 +41,8 @@ import {
 import { BUILTIN_MORTGAGE_SPEC } from '@/lib/builtin-spec';
 import {readDraft, storeDraft, checkProgress} from '@/lib/react-draft';
 import { buildReact } from '@/lib/studio';
+import { example } from '@/lib/react-examples';
+import { trialRun } from '@/lib/react-frame';
 import { OFFLINE_MODEL, offlinePlan, offlineSpec, matchTemplate } from '@/lib/offline-agent';
 import { applyLocalEdits, LOCAL_EDIT_EXAMPLES } from '@/lib/local-edit';
 
@@ -210,10 +212,12 @@ export default function Workspace() {
     return record;
   };
 
-  const handleGenerate = async () => {
+  const [failedPrompt, setFailedPrompt] = useState('');
+  const handleGenerate = async (useExample = false) => {
     const trimmed = prompt.trim();
     if (!trimmed || running || iterating) return;
 
+    setFailedPrompt('');
     setRunning(true);
     setNotice(null);
     // 新产物通过试运行之前保留当前预览。
@@ -226,27 +230,33 @@ export default function Workspace() {
 
     try {
       if (!/计算器|房贷|月供|复利|体积计算|BMI计算/i.test(trimmed) || /2048|游戏|待办|todo/i.test(trimmed)) {
-        let fallbackReason = '';
-        const next = await buildReact(trimmed,drill,(stage,detail)=>{
+        let verified = '';
+        const next = useExample ? example(trimmed) : await buildReact(trimmed,drill,(stage,detail)=>{
           if(stage==='spec'){
             updateStep('plan',{status:'done',detail});
           } else if(stage==='building') {
             updateStep('spec',{status:'running',detail});
             updateStep('check',{status:'pending',detail:''});
           } else {
-            if(stage==='fallback') fallbackReason = detail;
+            if(stage==='verified') verified = detail;
             updateStep('spec',{status:'done'});
             updateStep('check',{status:'running',detail});
           }
         });
-        updateStep('spec',{status:'done',detail:[stepDetailForSpec(next),fallbackReason].filter(Boolean).join(' · ')});
-        if (fallbackReason) toast.warning('模型未完成生成，已使用本地示例',{description:fallbackReason});
+        if (!next?.program) throw Error('没有对应的本地示例');
+        if (useExample) {
+          updateStep('plan',{status:'done',detail:'手动选择本地示例，未调用模型'});
+          updateStep('check',{status:'running',detail:'验证示例交互'});
+          await trialRun(next.program);
+          verified = '本地示例 · 仅浏览器试运行通过';
+        }
+        updateStep('spec',{status:'done',detail:stepDetailForSpec(next)});
         previewInstance.current += 1;
         storeDraft({spec: next, prompt: trimmed});
         setSpec(next);setApp(null);setVersions([]);
         try {
           await persistNewApp(next,trimmed);
-          updateStep('check',{status:'done',detail:'编译通过，交互改变了界面与进度，已保存。'});
+          updateStep('check',{status:'done',detail:`${verified} · 已保存`});
         } catch(issue){
           setNotice('本次结果尚未保存');updateStep('check',{status:'error',detail:errorMessage(issue)});
         }
@@ -327,6 +337,7 @@ export default function Workspace() {
             : step,
         ),
       );
+      setFailedPrompt(trimmed);
       toast.error('生成失败', { description: errorMessage(error) });
     } finally {
       setRunning(false);
@@ -573,9 +584,15 @@ export default function Workspace() {
                 ))}
               </div>
 
+              {failedPrompt && failedPrompt === prompt.trim() && !busy && example(failedPrompt) && (
+                <div role="status" className="mt-3 text-sm text-muted-foreground">
+                  模型生成未完成。可重新生成，或单独体验不含定制要求的示例。
+                  <Button variant="link" className="px-1" onClick={() => void handleGenerate(true)}>使用本地示例</Button>
+                </div>
+              )}
               <Button
                 type="button"
-                onClick={handleGenerate}
+                onClick={() => void handleGenerate()}
                 disabled={!prompt.trim() || busy}
                 className="mt-4 h-11 w-full gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
               >
@@ -587,7 +604,7 @@ export default function Workspace() {
                 ) : (
                   <>
                     <Wand2 className="h-4 w-4" aria-hidden />
-                    生成应用
+                    {failedPrompt && failedPrompt === prompt.trim() ? '重新生成' : '生成应用'}
                   </>
                 )}
               </Button>
@@ -605,7 +622,7 @@ export default function Workspace() {
               </p>
               <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-[11px] text-muted-foreground">
                 <FlaskConical className="h-3.5 w-3.5 text-accent" aria-hidden />
-                <span className="flex-1">故障演练：模拟模型不可用（验证无 Key 也能生成）</span>
+                <span className="flex-1">故障演练：模拟模型不可用</span>
                 <Switch checked={drill} onCheckedChange={setDrill} aria-label="故障演练" className="scale-90" />
               </label>
             </section>

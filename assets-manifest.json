@@ -1,0 +1,42 @@
+{
+  "chat_id": "e8be6c12bc8b49fb954fc721bc11ed28",
+  "type": "project",
+  "assets": [
+    {
+      "type": "document",
+      "title": "ATOMS_DEMO_NOTES.md",
+      "file_path": "assets/documents/ATOMS_DEMO_NOTES.md",
+      "export_path": "assets/documents/ATOMS_DEMO_NOTES.md",
+      "source": "workspace",
+      "updated_at": "2026-12-16T07:42:27Z",
+      "size": 6994
+    },
+    {
+      "type": "document",
+      "title": "atoms-demo-说明.md",
+      "file_path": "assets/documents/atoms-demo-说明.md",
+      "export_path": "assets/documents/atoms-demo-说明.md",
+      "source": "workspace",
+      "updated_at": "2026-12-16T06:59:19Z",
+      "size": 7134
+    },
+    {
+      "type": "other",
+      "title": "hao-agent-demo.zip",
+      "file_path": "assets/documents/hao-agent-demo.zip",
+      "export_path": "assets/documents/hao-agent-demo.zip",
+      "source": "workspace",
+      "updated_at": "2026-12-16T07:10:01Z",
+      "size": 407766
+    },
+    {
+      "type": "image",
+      "title": "atoms-demo-mark.png",
+      "file_path": "assets/images/atoms-demo-mark.png",
+      "export_path": "assets/images/atoms-demo-mark.png",
+      "source": "workspace",
+      "updated_at": "2026-12-15T08:18:54Z",
+      "size": 1693197
+    }
+  ]
+}

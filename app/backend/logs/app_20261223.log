@@ -115,3 +115,9 @@
 2026-12-23 02:59:22,103 - main - INFO - Included router: routers.user.router
 2026-12-23 02:59:22,106 - main - INFO - === Application startup initiated ===
 2026-12-23 02:59:22,106 - main - INFO - === Application startup completed successfully ===
+2026-12-23 03:10:42,151 - core.config - DEBUG - Read dynamic attribute jwt_secret_key from environment variable JWT_SECRET_KEY
+2026-12-23 03:10:42,244 - core.config - DEBUG - Read dynamic attribute jwt_algorithm from environment variable JWT_ALGORITHM
+2026-12-23 03:10:42,895 - core.config - DEBUG - Read dynamic attribute database_url from environment variable DATABASE_URL
+2026-12-23 03:10:42,897 - core.database - INFO - Using QueuePool for non-Lambda environment (pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=280s, pool_timeout=30s, pool_use_lifo=True)
+2026-12-23 03:10:43,016 - core.database - INFO - Database connection initialized successfully
+2026-12-23 03:12:50,179 - dependencies.auth - DEBUG - Authentication required for request GET /api/v1/auth/me

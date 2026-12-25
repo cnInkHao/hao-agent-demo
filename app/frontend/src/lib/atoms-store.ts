@@ -141,7 +141,7 @@ export const progressApi = {
 export interface Blueprint { title:string; summary:string; checks:string[] }
 export const studio = {
   plan:(prompt:string)=>call<Blueprint>('/api/v1/studio/plan','POST',{prompt},30000),
-  build:(data:Record<string,unknown>)=>call<{model:string;title:string;tagline:string;source:string;steps:import('./spec').Trial[]}>('/api/v1/studio/build','POST',data,180_000),
+  build:(data:Record<string,unknown>)=>call<{failure:string;source:string} | {checks:string[];model:string;title:string;tagline:string;source:string;steps:import('./spec').Trial[]}>('/api/v1/studio/build','POST',data,180_000),
 };
 
 export const inputStatesApi = {

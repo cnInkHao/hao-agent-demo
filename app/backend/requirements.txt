@@ -29,4 +29,5 @@ openai==2.16.0
 sse-starlette>=1.6.0
 PyMuPDF
 # payment module dependencies
+quickjs-ng==0.18.0.2
 stripe>=12.0.0
