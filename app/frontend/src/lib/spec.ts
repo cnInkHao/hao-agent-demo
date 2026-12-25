@@ -7,7 +7,7 @@ import Decimal from 'decimal.js';
  */
 
 export type SpecKind = 'loan' | 'savings' | 'generic' | 'react';
-export type Trial = {action:'click'|'key'|'input'; selector?:string; value?:string};
+export type Trial = {action:'click'|'key'|'input'|'swipe'; selector?:string; value?:string};
 export type Program = {source:string; steps:Trial[]; theme:Record<string,string>};
 export type InputType = 'number' | 'slider';
 export type OutputFormat = 'currency' | 'number' | 'percent' | 'months';

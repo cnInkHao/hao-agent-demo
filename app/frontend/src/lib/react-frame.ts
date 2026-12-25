@@ -35,15 +35,41 @@ export function previewDocument(program:Program,state:unknown=null,trial=false){
     send('height',root.offsetHeight);
     new ResizeObserver(()=>send('height',root.offsetHeight)).observe(root);
     const before=root.innerHTML;
+    const game=steps.some(s=>s.action==='swipe');
+    const tasks=steps.some(s=>s.selector==='[data-test=task-input]') && steps.length===7;
+    let checked=false, present=false, label='';
     for(const s of steps){
+      const prior=current, oldHTML=root.innerHTML;
       if(s.action==='key')window.dispatchEvent(new KeyboardEvent('keydown',{key:s.value,code:s.value,bubbles:true}));
       else {
-        const el=root.querySelector(s.selector);if(!el)throw Error('找不到交互控件：'+s.selector);
-        if(s.action==='click')el.click();else{
+        const el=root.querySelector(s.selector);if(!el || el.disabled)throw Error('找不到可用控件：'+s.selector);
+        if(s.action==='swipe'){
+          const dispatch=(type,x)=>{
+            const event=new Event(type,{bubbles:true,cancelable:true});
+            const point={clientX:x,clientY:120,pageX:x,pageY:120};
+            Object.assign(event,{touches:type==='touchstart'?[point]:[],changedTouches:[point]});
+            el.dispatchEvent(event);
+          };
+          dispatch('touchstart',180);await wait();dispatch('touchend',40);
+        }else if(s.action==='click')el.click();else{
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,s.value);
           el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
         }
       }await wait();
+      if(game){
+        const {board,score}=JSON.parse(current);
+        const restart=s.action==='click';
+        if(prior===current || root.innerHTML===oldHTML || board.flat().filter(Boolean).length!==2 || (restart?score!==0:!(score>0)))throw Error('浏览器棋盘操作失败：'+(s.value||'重开'));
+      }
+      if(tasks){
+        if(s.action==='input'){label=s.value;continue;}
+        if(s.selector==='[data-test=task-add]')present=true;
+        if(s.selector==='[data-test=task-toggle]')checked=!checked;
+        if(s.selector==='[data-test=task-delete]')present=false;
+        const box=root.querySelector('[data-test=task-toggle]');
+        const count=root.querySelector('[data-test=remaining]');
+        if(prior===current || root.textContent.includes(label)!==present || current.includes(label)!==present || Boolean(box)!==present || (box && box.checked!==checked) || (count && count.textContent.trim()!==String(Number(present&&!checked))))throw Error('浏览器清单操作失败：'+s.selector);
+      }
     }
     if(steps.length&&(initial===current||before===root.innerHTML))throw Error('测试动作没有同时改变界面与业务状态');
     send('ready',true);

@@ -18,7 +18,7 @@ export async function buildReact(prompt:string, drill:boolean, report:(stage:str
   let repairs = 0;
   const failures: string[] = [];
   // 服务故障只切换一次，不消耗源码修复次数。
-  while (!drill) {
+  for (let attempt=0; !drill && attempt<3; attempt++) {
     const phase = `${alternate ? '备用模型' : '模型'}${repairs ? `修复 ${repairs}/2` : '构建'}`;
     const start = Date.now();
     const update = () => report('building', `${phase} · 已等待 ${Math.floor((Date.now()-start)/1000)} 秒`);
@@ -28,11 +28,15 @@ export async function buildReact(prompt:string, drill:boolean, report:(stage:str
     try {
       const result = await studio.build({prompt,plan,source,instruction,error,alternate});
       clearInterval(timer);
+      if (!result || typeof result !== 'object' || typeof result.source !== 'string') {
+        throw Error('模型网关响应不完整，未收到有效源码');
+      }
       received = true;
       source = result.source;
       if ('failure' in result) throw Error(result.failure);
       if (source.trim() === base?.program?.source.trim()) throw Error('源码未发生变化');
-      const spec = artifact(result.title,result.tagline,source,result.steps,result.model || 'claude-opus-5-5',{...palette,...base?.program?.theme});
+      if (!result.model || result.model === 'local-react') throw Error('后端未返回有效的模型生成结果');
+      const spec = artifact(result.title,result.tagline,source,result.steps,result.model,{...palette,...base?.program?.theme});
       if (!result.checks?.length) throw Error('后端未返回执行沙箱验收结果，请检查服务版本');
       report('check',`后端沙箱通过：${result.checks.join('、')}，正在验证浏览器交互`);
       await trialRun(spec.program!);
@@ -44,16 +48,15 @@ export async function buildReact(prompt:string, drill:boolean, report:(stage:str
       const status = err?.response?.status ?? err?.status ?? 0;
       failures.push(`${phase}：${detail.slice(0,160)}`);
       if (!received && ([400,401,403,422,429].includes(status) || /余额|限流|额度/.test(detail))) break;
-      const transient = !received && ([408,503,504,524].includes(status) || /超时|time.?out|timed out|不可用|Network Error|ECONNABORTED/i.test(`${detail} ${err?.code}`));
-      if (transient) {
-        if (alternate) break;
+      const transient = !received && ([408,503,504,524].includes(status) || /超时|time.?out|timed out|不可用|Network Error|ECONNABORTED|网关响应|JSON.parse|unexpected token/i.test(`${detail} ${err?.code}`));
+      if (transient && !alternate) {
         alternate = true;
         continue;
       }
-      if (repairs >= 2) break;
+      if (repairs >= 2 || (transient && failures.length >= 3)) break;
       repairs++;
       error = detail;
-      if (repairs === 2 || !received) alternate = true;
+      alternate = !alternate;
     } finally { clearInterval(timer); }
   }
   const reason = drill ? '故障演练' : failures.join('；');
